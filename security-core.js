@@ -22,6 +22,7 @@
   };
 
   function finite(v) {
+    if (v == null || (typeof v === "string" && v.trim() === "")) return null;
     const n = typeof v === "number" ? v : Number(String(v ?? "").trim().replace(",", "."));
     return Number.isFinite(n) ? n : null;
   }

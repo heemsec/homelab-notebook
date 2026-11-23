@@ -956,7 +956,7 @@
       return;
     }
     const PAD = 16;
-    const { positions, childrenMap, width, height, BOX_W, BOX_H, SVC_H } = layoutTree(state.hosts);
+    const { positions, childrenMap, orderedRoots, width, height, BOX_W, BOX_H, SVC_H } = layoutTree(state.hosts);
     const vbW = Math.max(width + PAD * 2, 320);
     const vbH = height + PAD * 2;
     const edges = [];
@@ -1010,6 +1010,8 @@
     const vlanBar = `<div class="diagram-vlan">${[...vlanGroups.entries()].map(([name, list]) => `<h3>${escapeHtml(name)} · ${list.length}</h3>`).join("")}</div>`;
     const vlanIssues = Sec ? Sec.labVlanIssues(currentLab()) : [];
     const issueBar = vlanIssues.length ? `<p class="help diagram-flags">${vlanIssues.map((i) => escapeHtml(i.message)).join(" · ")}</p>` : "";
+    const firstRoot = orderedRoots && orderedRoots[0] ? positions.get(orderedRoots[0].id) : null;
+    mount.dataset.rootX = firstRoot ? String(Math.round(firstRoot.x + PAD + BOX_W / 2)) : "";
     mount.innerHTML = `${vlanBar}${issueBar}<svg viewBox="0 0 ${vbW} ${vbH}" width="${vbW}" height="${vbH}" role="img" aria-label="Homelab network diagram grouped with VLAN labels">${edges.join("")}${nodes}</svg>`;
   }
 
@@ -1152,6 +1154,20 @@
       else if (tab !== "diagram") chrome.open = true;
     }
     document.body.dataset.tab = tab;
+    if (tab === "diagram") centerDiagram();
+  }
+
+  // On narrow screens the tree is wider than the view; start with the top of the tree in sight.
+  function centerDiagram() {
+    const wrap = $("#diagram-wrap");
+    const mount = $("#diagram");
+    if (!wrap || !mount || wrap.scrollLeft > 0) return;
+    const rootX = Number(mount.dataset.rootX || 0);
+    const svg = mount.querySelector("svg");
+    if (!rootX || !svg || wrap.scrollWidth <= wrap.clientWidth) return;
+    const svgLeft = svg.getBoundingClientRect().left - wrap.getBoundingClientRect().left + wrap.scrollLeft;
+    if (svgLeft + rootX < wrap.clientWidth - 120) return;
+    wrap.scrollLeft = Math.max(0, svgLeft + rootX - wrap.clientWidth / 2);
   }
 
   function download(filename, text, mime) {

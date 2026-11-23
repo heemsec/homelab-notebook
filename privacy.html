@@ -37,12 +37,21 @@
   <main style="padding:32px;max-width:72ch">
     <p class="eyebrow">PRIVACY</p>
     <h2>Privacy policy</h2>
-    <p class="help" style="margin:12px 0 20px">Effective November 15, 2026. This covers the website and a packaged Android app, if you install one.</p>
+    <p class="help" style="margin:12px 0 20px">Effective November 23, 2026. This covers the website and the Homelab Notebook Android app.</p>
     <h2>No account, and no server</h2>
-    <p>There's no sign-in. No analytics either. Homelab Notebook doesn't keep a backend for your lab. It's a page in your browser, and it doesn't upload your hosts, IPs, or notes.</p>
+    <p>There's no sign-in. No analytics, no ads, and no tracking either. Homelab Notebook doesn't keep a backend for your lab. It's a page in your browser (or the same page packaged as an app), and it doesn't upload your hosts, IPs, or notes.</p>
     <h2>What stays on this device</h2>
-    <p>Hosts, services, and the theme sit in local storage on this device. Clear the site data and they're gone. Export JSON or YAML writes a file on your device; import reads a file you choose. Nothing in those files is sent to this site.</p>
-    <p>Install the app and a service worker keeps a copy of the pages so it can open offline. That's the app itself, not your notebook being sent anywhere.</p>
+    <p>Labs, hosts, services, checklists, the theme, and the app lock setting sit in local storage on this device. Clear the site data or uninstall the app and they're gone. Android cloud backup is turned off for the app, so that data isn't copied to your Google account behind your back.</p>
+    <p>Export JSON, YAML, or CSV writes a file on your device. Backup and import read a file you choose. Nothing in those files is sent to this site. An encrypted backup is locked with a passphrase you pick; it never leaves your device unless you send the file yourself.</p>
+    <p>Install the web app and a service worker keeps a copy of the pages so it can open offline. That's the app itself, not your notebook being sent anywhere.</p>
+    <h2>App lock</h2>
+    <p>If you set a PIN, only a salted hash of it is stored, on this device. On Android you can also unlock with your fingerprint or face. Android checks that itself; the app only hears back whether it worked and never sees your biometric data.</p>
+    <h2>Share links aren't private</h2>
+    <p>Share link and Send to Homelab Power put the lab in the URL hash. Anyone with a plain link can read the names, IPs, and notes inside it. An encrypted link needs the passphrase you set. The hash isn't sent to this site as an upload, but it does stay in the address bar and in your browser history. Only share a link if you're fine with what's in it.</p>
+    <h2>Android, Pro, and tips</h2>
+    <p>The Android app can offer an optional one-time Pro unlock and three optional tips through Google Play Billing. A tip doesn't unlock anything. Google handles the payment, and the app never sees your card details. Purchases sit on your Google account, under Google's privacy policy. You don't need to buy anything to keep a lab documented.</p>
+    <h2>Children</h2>
+    <p>The app isn't aimed at children and doesn't knowingly collect anything from anyone.</p>
     <h2>Questions</h2>
     <p>If something here is unclear, open an issue on <a href="https://github.com/heemsec/homelab-notebook/issues">the GitHub issues page for this repo</a>.</p>
     <p><a href="index.html">Back to the notebook</a></p>

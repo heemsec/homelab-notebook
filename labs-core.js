@@ -66,6 +66,9 @@
     return host && !isGuest(host.type);
   }
 
+  // Flip this (or pass { v2: true } to toInterop) once Power accepts v2.
+  const EMIT_INTEROP_V2 = false;
+
   function partById(parts, id) {
     if (!id || !Array.isArray(parts)) return null;
     return parts.find((p) => p.id === id) || null;
@@ -311,33 +314,78 @@
       backupLocation: h.backupLocation || "",
       lastUpdated: h.lastUpdated || "",
       warrantyDate: h.warrantyDate || "",
+      credentialsLocation: String(h.credentialsLocation || "").slice(0, 200),
+      os: h.os || "",
+      osVersion: h.osVersion || "",
+      lastPatched: h.lastPatched || "",
+      iot: !!h.iot,
+      upsId: h.upsId || "",
+      shutdownOrder: h.shutdownOrder,
+      restoreOrder: h.restoreOrder,
+      restoreSteps: String(h.restoreSteps || "").slice(0, 2000),
+      lastRestoreTest: h.lastRestoreTest || "",
+      costWeight: h.costWeight,
+      replacementWatts: h.replacementWatts,
+      replacementPrice: h.replacementPrice,
+      powerLinked: !!h.powerLinked,
+      powerId: h.powerId || "",
       services: (h.services || []).slice(0, 20).map((s) => ({
         id: s.id,
         name: s.name,
         port: s.port,
         url: s.url,
-        notes: s.notes
+        notes: s.notes,
+        exposure: s.exposure || "lan",
+        publicPort: s.publicPort || "",
+        costWeight: s.costWeight
       }))
     }));
     return {
       v: 1,
       n: sanitizeName(name || (lab && lab.name), "Shared lab"),
-      e: { voltageMode: circuit.voltageMode, voltage: circuit.voltage, breaker: circuit.breaker },
-      h: hosts
+      e: {
+        voltageMode: circuit.voltageMode,
+        voltage: circuit.voltage,
+        breaker: circuit.breaker,
+        rate: lab && lab.rate,
+        touEnabled: !!(lab && lab.touEnabled),
+        peakStart: lab && lab.peakStart,
+        peakEnd: lab && lab.peakEnd,
+        peakRate: lab && lab.peakRate,
+        offRate: lab && lab.offRate
+      },
+      h: hosts,
+      vlans: Array.isArray(lab && lab.vlans) ? lab.vlans : [],
+      ups: Array.isArray(lab && lab.upsList) ? lab.upsList : [],
+      certs: Array.isArray(lab && lab.certs) ? lab.certs : [],
+      powerSyncSnapshot: lab && lab.powerSyncSnapshot || null,
+      powerSyncedAt: lab && lab.powerSyncedAt || ""
     };
   }
 
   function expandLab(raw) {
     if (!raw || raw.v !== 1 || !Array.isArray(raw.h)) throw new Error("This link is not a lab notebook.");
     if (raw.h.length > MAX_HOSTS) throw new Error("That link has too many hosts.");
+    const e = raw.e || {};
     return {
       version: 1,
       name: sanitizeName(raw.n, "Shared lab"),
       updatedAt: new Date().toISOString(),
-      voltageMode: raw.e && raw.e.voltageMode,
-      voltage: raw.e && raw.e.voltage,
-      breaker: raw.e && raw.e.breaker,
-      hosts: raw.h
+      voltageMode: e.voltageMode,
+      voltage: e.voltage,
+      breaker: e.breaker,
+      rate: e.rate,
+      touEnabled: !!e.touEnabled,
+      peakStart: e.peakStart,
+      peakEnd: e.peakEnd,
+      peakRate: e.peakRate,
+      offRate: e.offRate,
+      hosts: raw.h,
+      vlans: raw.vlans || [],
+      upsList: raw.ups || raw.upsList || [],
+      certs: raw.certs || [],
+      powerSyncSnapshot: raw.powerSyncSnapshot || null,
+      powerSyncedAt: raw.powerSyncedAt || ""
     };
   }
 
@@ -404,7 +452,7 @@
         idle: w.idle,
         load: w.load,
         loadPct: w.loadPct,
-        hours: w.hours,
+        hours: host.hours == null || host.hours === "" ? 24 : w.hours,
         start: 0,
         selected: true
       });
@@ -414,12 +462,12 @@
       version: 1,
       region: null,
       currency: "USD",
-      rate: 0.2,
-      tou: false,
-      offRate: 0.15,
-      peakRate: 0.35,
-      peakStart: 16,
-      peakEnd: 21,
+      rate: finite(lab && lab.rate) ?? 0.2,
+      tou: !!(lab && lab.touEnabled),
+      offRate: finite(lab && lab.offRate) ?? 0.15,
+      peakRate: finite(lab && lab.peakRate) ?? 0.35,
+      peakStart: finite(lab && lab.peakStart) ?? 16,
+      peakEnd: finite(lab && lab.peakEnd) ?? 21,
       offStart: 0,
       offEnd: 7,
       periods: [],
@@ -453,7 +501,7 @@
     return data;
   }
 
-  function toInterop(lab, name, source) {
+  function toInterop(lab, name, source, options) {
     const circuit = defaultCircuit(lab);
     const devices = [];
     ((lab && lab.hosts) || []).forEach((host) => {
@@ -468,19 +516,44 @@
         typicalW: w ? w.load : undefined,
         qty,
         ip: host.ip || undefined,
-        mac: host.mac || undefined
+        mac: host.mac || undefined,
+        updatedAt: host.lastUpdated || (lab && lab.updatedAt) || undefined,
+        linked: !!(host.powerLinked || host.powerId)
       });
     });
     if (devices.length > MAX_DEVICES) devices.length = MAX_DEVICES;
-    return {
-      v: 1,
+    const emitV2 = EMIT_INTEROP_V2 || !!(options && options.v2);
+    const payload = {
+      v: emitV2 ? 2 : 1,
       source: source || "homelab-notebook",
       name: sanitizeName(name || (lab && lab.name), "Shared lab"),
       voltageMode: circuit.voltageMode,
       voltage: circuit.voltage,
       breaker: circuit.breaker,
+      rate: finite(lab && lab.rate) ?? 0.2,
+      touEnabled: !!(lab && lab.touEnabled),
+      peakStart: lab && lab.peakStart,
+      peakEnd: lab && lab.peakEnd,
+      peakRate: lab && lab.peakRate,
+      offRate: lab && lab.offRate,
+      updatedAt: (lab && lab.updatedAt) || new Date().toISOString(),
       devices
     };
+    if (lab && Array.isArray(lab.upsList) && lab.upsList.length) {
+      payload.ups = lab.upsList.map((u) => ({
+        id: u.id,
+        name: u.name,
+        model: u.model || "",
+        va: u.va,
+        watts: u.watts,
+        batteryWh: u.batteryWh,
+        hostIds: ((lab.hosts || []).filter((h) => h.upsId === u.id).map((h) => h.id))
+      }));
+    }
+    if (arguments.length > 3 && arguments[3] && arguments[3].upgrade) {
+      payload.upgrade = arguments[3].upgrade;
+    }
+    return payload;
   }
 
   function typeFromPart(part) {
@@ -489,7 +562,7 @@
   }
 
   function hostsFromInterop(payload, parts) {
-    if (!payload || payload.v !== 1 || !Array.isArray(payload.devices)) {
+    if (!payload || (payload.v !== 1 && payload.v !== 2) || !Array.isArray(payload.devices)) {
       throw new Error("This is not a Homelab Power interchange file.");
     }
     if (payload.devices.length > MAX_DEVICES) throw new Error("That link has too many devices.");
@@ -519,8 +592,9 @@
           hours: 24,
           powerPartId: d.partId || (part && part.id) || "",
           backupLocation: "",
-          lastUpdated: "",
+          lastUpdated: d.updatedAt || "",
           warrantyDate: "",
+          powerLinked: d.linked === true,
           services: []
         });
       }
@@ -528,10 +602,17 @@
     return {
       version: 1,
       name: sanitizeName(payload.name, "Imported lab"),
-      updatedAt: new Date().toISOString(),
+      updatedAt: payload.updatedAt || new Date().toISOString(),
       voltageMode: payload.voltageMode,
       voltage: payload.voltage,
       breaker: payload.breaker,
+      rate: payload.rate,
+      touEnabled: !!payload.touEnabled,
+      peakStart: payload.peakStart,
+      peakEnd: payload.peakEnd,
+      peakRate: payload.peakRate,
+      offRate: payload.offRate,
+      upsList: payload.ups || [],
       hosts
     };
   }
@@ -656,7 +737,7 @@
 
   async function decodeInterop(text) {
     const data = await decodeToken(text, "p=");
-    if (!data || data.v !== 1 || !Array.isArray(data.devices)) throw new Error("This is not a Homelab interchange link.");
+    if (!data || (data.v !== 1 && data.v !== 2) || !Array.isArray(data.devices)) throw new Error("This is not a Homelab interchange link.");
     if (data.devices.length > MAX_DEVICES) throw new Error("That link has too many devices.");
     return data;
   }
@@ -671,12 +752,25 @@
     if (raw.startsWith("p=")) return "interop";
     if (raw.startsWith("s=")) return "power-calc";
     if (raw.startsWith("b=")) return "power-plan";
+    if (raw.startsWith("e=")) return "encrypted";
     return null;
+  }
+
+  async function decodeEncryptedEnvelope(text) {
+    return decodeToken(text, "e=");
+  }
+
+  async function encodeEncryptedEnvelope(envelope) {
+    return encodeToken(envelope, "e=");
   }
 
   async function parseIncomingLink(text, parts) {
     const kind = hashKind(text);
     if (!kind) throw new Error("Paste a Homelab Notebook or Homelab Power share link.");
+    if (kind === "encrypted") {
+      const envelope = await decodeEncryptedEnvelope(text);
+      return { kind, source: "homelab-notebook", envelope, mode: "passphrase" };
+    }
     if (kind === "notebook") {
       const lab = await decodeShare(text);
       return { kind, source: "homelab-notebook", lab, mode: "open" };
@@ -753,7 +847,8 @@
     const headers = [
       "Name", "Type", "IP", "MAC", "VLAN", "VMID", "Parent",
       "Idle W", "Load W", "At load %", "Hours/day", "Part id",
-      "Backup location", "Last updated", "Warranty", "Services", "Notes"
+      "Backup location", "Last updated", "Warranty", "OS", "OS version", "Last patched",
+      "Credentials location", "UPS", "Exposure", "Services", "Notes"
     ];
     const byId = Object.fromEntries(((lab && lab.hosts) || []).map((h) => [h.id, h]));
     const lines = [headers.join(",")];
@@ -764,6 +859,8 @@
         h.name, h.type, h.ip, h.mac, h.vlan, h.vmid, parent,
         h.idleWatts ?? "", h.loadWatts ?? "", h.loadPct ?? "", h.hours ?? "",
         h.powerPartId || "", h.backupLocation || "", h.lastUpdated || "", h.warrantyDate || "",
+        h.os || "", h.osVersion || "", h.lastPatched || "", h.credentialsLocation || "", h.upsId || "",
+        (h.services || []).map((s) => s.exposure || "lan").join("; "),
         services, h.notes || ""
       ].map(csvCell).join(","));
     }
@@ -812,12 +909,27 @@
       backupLocation: partial.backupLocation || "",
       lastUpdated: partial.lastUpdated || "",
       warrantyDate: partial.warrantyDate || "",
+      credentialsLocation: partial.credentialsLocation || "",
+      os: partial.os || "",
+      osVersion: partial.osVersion || "",
+      lastPatched: partial.lastPatched || "",
+      iot: !!partial.iot,
+      upsId: partial.upsId || "",
+      shutdownOrder: partial.shutdownOrder,
+      restoreOrder: partial.restoreOrder,
+      restoreSteps: partial.restoreSteps || "",
+      lastRestoreTest: partial.lastRestoreTest || "",
+      costWeight: partial.costWeight,
+      replacementWatts: partial.replacementWatts,
+      replacementPrice: partial.replacementPrice,
+      powerLinked: !!partial.powerLinked,
+      powerId: partial.powerId || "",
       services: partial.services || []
     };
   }
 
-  function svc(name, port, url, notes) {
-    return { id: uid(), name, port: port || "", url: url || "", notes: notes || "" };
+  function svc(name, port, url, notes, extra) {
+    return { id: uid(), name, port: port || "", url: url || "", notes: notes || "", exposure: (extra && extra.exposure) || "lan", publicPort: (extra && extra.publicPort) || "", costWeight: extra && extra.costWeight };
   }
 
   function starterTemplates() {
@@ -966,9 +1078,12 @@
     toPowerState,
     encodePowerSShare,
     decodePowerSShare,
+    EMIT_INTEROP_V2,
     toInterop,
     encodeInterop,
     decodeInterop,
+    encodeEncryptedEnvelope,
+    decodeEncryptedEnvelope,
     hostsFromInterop,
     hostsFromPowerState,
     hostsFromPowerBuild,

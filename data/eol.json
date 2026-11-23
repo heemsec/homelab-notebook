@@ -1,0 +1,260 @@
+{
+  "source": "https://endoflife.date",
+  "checked": "2026-11-15",
+  "products": [
+    {
+      "id": "debian",
+      "name": "Debian",
+      "aliases": [
+        "debian",
+        "deb"
+      ],
+      "cycles": [
+        {
+          "cycle": "13",
+          "codename": "Trixie",
+          "eol": "2030-06-30",
+          "lts": false
+        },
+        {
+          "cycle": "12",
+          "codename": "Bookworm",
+          "eol": "2028-06-30",
+          "lts": false
+        },
+        {
+          "cycle": "11",
+          "codename": "Bullseye",
+          "eol": "2026-08-31",
+          "lts": false
+        },
+        {
+          "cycle": "10",
+          "codename": "Buster",
+          "eol": "2024-06-30",
+          "lts": false
+        }
+      ]
+    },
+    {
+      "id": "ubuntu",
+      "name": "Ubuntu",
+      "aliases": [
+        "ubuntu",
+        "ubuntu lts",
+        "ubuntu server"
+      ],
+      "cycles": [
+        {
+          "cycle": "26.04",
+          "codename": "Resolute Raccoon",
+          "eol": "2031-05-29",
+          "lts": true
+        },
+        {
+          "cycle": "24.04",
+          "codename": "Noble Numbat",
+          "eol": "2029-05-31",
+          "lts": true
+        },
+        {
+          "cycle": "22.04",
+          "codename": "Jammy Jellyfish",
+          "eol": "2027-06-01",
+          "lts": true
+        },
+        {
+          "cycle": "20.04",
+          "codename": "Focal Fossa",
+          "eol": "2025-05-31",
+          "lts": true
+        },
+        {
+          "cycle": "18.04",
+          "codename": "Bionic Beaver",
+          "eol": "2023-05-31",
+          "lts": true
+        }
+      ]
+    },
+    {
+      "id": "proxmox-ve",
+      "name": "Proxmox VE",
+      "aliases": [
+        "proxmox",
+        "proxmox ve",
+        "pve",
+        "proxmox-ve"
+      ],
+      "cycles": [
+        {
+          "cycle": "9",
+          "codename": "",
+          "eol": null,
+          "lts": false
+        },
+        {
+          "cycle": "8",
+          "codename": "",
+          "eol": "2026-08-31",
+          "lts": false
+        },
+        {
+          "cycle": "7",
+          "codename": "",
+          "eol": "2024-07-31",
+          "lts": false
+        },
+        {
+          "cycle": "6",
+          "codename": "",
+          "eol": "2022-09-30",
+          "lts": false
+        }
+      ]
+    },
+    {
+      "id": "truenas",
+      "name": "TrueNAS",
+      "aliases": [
+        "truenas",
+        "truenas scale",
+        "truenas core",
+        "truenas scale"
+      ],
+      "cycles": [
+        {
+          "cycle": "25.10",
+          "codename": "Goldeye",
+          "eol": null,
+          "lts": false
+        },
+        {
+          "cycle": "25.04",
+          "codename": "Fangtooth",
+          "eol": null,
+          "lts": false
+        },
+        {
+          "cycle": "24.10",
+          "codename": "Electric Eel",
+          "eol": "2025-08-07",
+          "lts": false
+        },
+        {
+          "cycle": "24.04",
+          "codename": "Dragonfish",
+          "eol": "2024-10-01",
+          "ended": true,
+          "lts": false
+        },
+        {
+          "cycle": "23.10",
+          "codename": "Cobia",
+          "eol": "2024-04-01",
+          "ended": true,
+          "lts": false
+        }
+      ]
+    },
+    {
+      "id": "windows-server",
+      "name": "Windows Server",
+      "aliases": [
+        "windows server",
+        "windows",
+        "win server"
+      ],
+      "cycles": [
+        {
+          "cycle": "2025",
+          "codename": "",
+          "eol": "2034-11-14",
+          "lts": true
+        },
+        {
+          "cycle": "2022",
+          "codename": "",
+          "eol": "2031-10-14",
+          "lts": true
+        },
+        {
+          "cycle": "2019",
+          "codename": "",
+          "eol": "2029-01-09",
+          "lts": true
+        },
+        {
+          "cycle": "2016",
+          "codename": "",
+          "eol": "2027-01-12",
+          "lts": true
+        }
+      ]
+    },
+    {
+      "id": "raspberry-pi-os",
+      "name": "Raspberry Pi OS",
+      "aliases": [
+        "raspberry pi os",
+        "raspios",
+        "raspbian",
+        "pi os"
+      ],
+      "cycles": [
+        {
+          "cycle": "13",
+          "codename": "Trixie",
+          "eol": "2030-06-30",
+          "lts": false
+        },
+        {
+          "cycle": "12",
+          "codename": "Bookworm",
+          "eol": "2028-06-30",
+          "lts": false
+        },
+        {
+          "cycle": "11",
+          "codename": "Bullseye",
+          "eol": "2026-08-31",
+          "lts": false
+        }
+      ],
+      "note": "Dates follow Debian of the same codename; Raspberry Pi OS is not a separate endoflife.date product."
+    },
+    {
+      "id": "pi-hole",
+      "name": "Pi-hole",
+      "aliases": [
+        "pi-hole",
+        "pihole",
+        "ftl"
+      ],
+      "cycles": [
+        {
+          "cycle": "6",
+          "codename": "",
+          "eol": null,
+          "lts": false,
+          "currentMajor": true
+        },
+        {
+          "cycle": "5",
+          "codename": "",
+          "eol": null,
+          "lts": false,
+          "previousMajor": true
+        },
+        {
+          "cycle": "4",
+          "codename": "",
+          "eol": null,
+          "lts": false,
+          "previousMajor": true
+        }
+      ],
+      "note": "Not listed on endoflife.date. v6 is the current major; earlier majors are flagged as previous."
+    }
+  ]
+}

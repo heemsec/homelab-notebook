@@ -26,6 +26,7 @@
   <script defer src="pwa.js"></script>
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar home-banner">
     <a class="brand" href="#" aria-label="Homelab Notebook, top of the page">
       <span class="logo" aria-hidden="true">
@@ -40,6 +41,14 @@
         <span class="home-tag">Keep the lab documented, not just in your head.</span>
       </span>
     </a>
+    <div class="banner-tools">
+    <button type="button" id="open-settings" class="settings-btn" aria-pressed="false" aria-label="Settings" title="Settings">
+      <svg class="settings-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c0 .7.4 1.3 1.1 1.5H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+      </svg>
+      <span class="settings-btn-label">Settings</span>
+    </button>
     <button type="button" id="theme" class="theme-btn" aria-pressed="false" aria-label="Switch to light mode" title="Switch to light mode">
       <svg class="theme-icon theme-icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
         <circle cx="12" cy="12" r="4"/>
@@ -49,6 +58,7 @@
         <path d="M20 14.5A7.5 7.5 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>
       </svg>
     </button>
+    </div>
     <div class="top-actions">
       <label class="search-wrap">
         <span class="sr-only">Search hosts and services</span>
@@ -56,8 +66,12 @@
       </label>
     </div>
   </header>
+  <div class="rack-rail" aria-hidden="true"></div>
 
-  <div class="labs-bar no-print">
+  <div id="lab-chrome" class="lab-chrome no-print">
+  <details id="lab-chrome-panel" class="lab-chrome-panel" open>
+  <summary id="lab-chrome-summary" class="lab-chrome-summary">Lab overview</summary>
+  <div class="labs-bar">
     <label class="lab-switch">Lab
       <select id="lab-select"></select>
     </label>
@@ -68,12 +82,22 @@
     </div>
   </div>
 
+  <div id="onboarding-banner" class="banner no-print" hidden role="status">
+    <p>This is a sample lab so you can look around. Start from a template, or clear it and add your own hosts.</p>
+    <div class="labs-actions">
+      <button type="button" class="secondary" id="onboard-starters">Starter templates</button>
+      <button type="button" class="quiet" id="onboard-dismiss">Got it</button>
+    </div>
+  </div>
+  <div id="lab-summary" class="lab-summary" hidden></div>
+  </details>
+  </div>
   <div id="readonly-banner" class="banner warn" hidden role="status"></div>
   <div id="conflict-banner" class="banner warn" hidden role="status"></div>
-  <div id="lab-summary" class="lab-summary" hidden></div>
+  <div id="power-sync-banner" class="banner" hidden role="status"></div>
 
-  <main>
-    <section id="view-inventory" class="view is-active">
+  <main id="main">
+    <section id="view-inventory" class="view is-active" role="tabpanel" aria-labelledby="tab-inventory">
       <div class="toolbar">
         <div class="filters" id="filters" role="group" aria-label="Filter by type"></div>
         <div class="toolbar-actions">
@@ -102,7 +126,7 @@
       <div id="host-list" class="host-list"></div>
     </section>
 
-    <section id="view-diagram" class="view" hidden>
+    <section id="view-diagram" class="view" hidden role="tabpanel" aria-labelledby="tab-diagram">
       <div class="section-head">
         <div>
           <h2>Network diagram</h2>
@@ -114,7 +138,7 @@
       </div>
     </section>
 
-    <section id="view-sheet" class="view" hidden>
+    <section id="view-sheet" class="view" hidden role="tabpanel" aria-labelledby="tab-sheet">
       <div class="section-head no-print">
         <div>
           <h2>Cheat sheet</h2>
@@ -124,60 +148,123 @@
       </div>
       <article id="cheat-sheet" class="cheat-sheet"></article>
     </section>
+
+    <section id="view-security" class="view" hidden role="tabpanel" aria-labelledby="tab-security">
+      <div class="section-head no-print">
+        <div>
+          <h2>Security and power</h2>
+          <p class="help">Exposure, patches, certificates, UPS runtime, cost, and recovery. Data stays on this device. Pointers only — don’t paste passwords here.</p>
+        </div>
+      </div>
+      <div id="security-root" class="security-root"></div>
+    </section>
+
+    <section id="view-settings" class="view" hidden>
+      <div class="section-head">
+        <div>
+          <h2>Settings</h2>
+          <p class="help">Share, back up, and connect this lab to Homelab Power. Everything stays on this device.</p>
+        </div>
+      </div>
+      <div class="settings-stack">
+        <section class="card settings-card" aria-labelledby="settings-lab-title">
+          <h3 id="settings-lab-title">This lab</h3>
+          <div class="settings-actions">
+            <button type="button" id="share-link" class="secondary">Share link</button>
+            <button type="button" id="price-in-power" class="secondary">Price it in Homelab Power</button>
+            <button type="button" id="import-power" class="secondary">Import from Homelab Power</button>
+            <button type="button" id="open-starters" class="secondary">Starter templates</button>
+          </div>
+        </section>
+        <section class="card settings-card" aria-labelledby="settings-device-title">
+          <h3 id="settings-device-title">On this device</h3>
+          <div class="settings-actions">
+            <button type="button" id="open-lock" class="secondary">App lock</button>
+            <button type="button" id="backup-btn" class="secondary">Backup</button>
+            <button type="button" id="restore-btn" class="secondary">Restore backup</button>
+            <button type="button" id="export-json" class="secondary">Export JSON</button>
+            <button type="button" id="export-yaml" class="secondary">Export YAML</button>
+            <button type="button" id="export-csv" class="secondary">Export CSV</button>
+            <button type="button" id="import-btn" class="secondary">Import JSON</button>
+          </div>
+        </section>
+        <section class="card settings-card settings-danger" aria-labelledby="settings-danger-title">
+          <h3 id="settings-danger-title">Reset</h3>
+          <p class="help">These replace or erase what is stored on this device.</p>
+          <div class="settings-actions">
+            <button type="button" id="load-example" class="secondary">Load example data</button>
+            <button type="button" id="clear-data" class="quiet danger-text">Clear data</button>
+          </div>
+        </section>
+        <div id="proCard" class="pro-card">
+          <h2 class="section-heading">Pro</h2>
+          <div class="pro-lists">
+            <div>
+              <h3>Free</h3>
+              <ul>
+                <li>One lab, starters, and plain share links</li>
+                <li>Watts, UPS runtime, cost, and patch or expiry alerts</li>
+                <li>App lock, and sending a lab to Homelab Power</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Pro</h3>
+              <ul>
+                <li>Extra labs, backups, and encrypted shares</li>
+                <li>CSV export, and merge or re-sync of a received lab</li>
+                <li>Exposure map, disaster-recovery card, and lab health score</li>
+              </ul>
+            </div>
+          </div>
+          <p class="help">If a Pro action is blocked, you’ll be brought here. On Android you can get Pro or restore a purchase you already made.</p>
+          <label id="previewProLabel" class="preview-pro"><input type="checkbox" id="previewPro"> Preview Pro on this browser</label>
+        </div>
+        <div id="supportCard" hidden>
+          <h2 class="section-heading">Leave a tip</h2>
+          <p class="help">Optional, and it doesn’t unlock Pro. Thank you if you do.</p>
+          <div id="supportMount"></div>
+        </div>
+        <p id="saved-meta" class="muted"></p>
+      </div>
+    </section>
   </main>
 
+  <article id="print-dr" class="print-only cheat-sheet" hidden></article>
+  <article id="print-shutdown" class="print-only cheat-sheet" hidden></article>
+
   <footer class="no-print">
-    <p>Built for homelabbers, not for advertisers. It all stays in your browser.</p>
-    <p>Everything is stored on this device with <code>localStorage</code>. Nothing is sent to a server.</p>
+    <p>Built for homelabbers, not for advertisers. Everything stays on this device.</p>
     <p><a href="privacy.html">Privacy policy</a></p>
-    <p class="foot-actions">
-      <button type="button" id="share-link" class="quiet">Share link</button>
-      <button type="button" id="price-in-power" class="quiet">Price it in Homelab Power</button>
-      <button type="button" id="import-power" class="quiet">Import from Homelab Power</button>
-      <button type="button" id="open-starters" class="quiet">Starter templates</button>
-      <button type="button" id="export-json" class="quiet">Export JSON</button>
-      <button type="button" id="export-yaml" class="quiet">Export YAML</button>
-      <button type="button" id="export-csv" class="quiet">Export CSV</button>
-      <button type="button" id="import-btn" class="quiet">Import JSON</button>
-      <button type="button" id="backup-btn" class="quiet">Backup</button>
-      <button type="button" id="restore-btn" class="quiet">Restore backup</button>
-      <button type="button" id="load-example" class="quiet">Load example data</button>
-      <button type="button" id="clear-data" class="quiet danger-text">Clear data</button>
-    </p>
-    <div id="proCard" class="pro-card">
-      <h2 class="section-heading">Pro</h2>
-      <p class="help">One lab, share links, starters, watts, and sending a lab to Homelab Power stay free. Extra labs, a backup file, CSV export, and merging a received lab into one you already have are Pro.</p>
-      <label id="previewProLabel" class="preview-pro"><input type="checkbox" id="previewPro"> Preview Pro on this browser</label>
-    </div>
-    <div id="supportCard" hidden>
-      <h2 class="section-heading">Leave a tip</h2>
-      <p class="help">Optional, and it doesn’t unlock Pro. Thank you if you do.</p>
-      <div id="supportMount"></div>
-    </div>
-    <p id="saved-meta" class="muted"></p>
     <input id="import-file" class="sr-only" type="file" accept="application/json,.json">
     <input id="restore-file" class="sr-only" type="file" accept="application/json,.json">
   </footer>
 
-  <nav class="tabs no-print" aria-label="Views">
-    <button type="button" class="tab is-active" data-tab="inventory">
+  <nav class="tabs no-print" role="tablist" aria-label="Views">
+    <button type="button" class="tab is-active" id="tab-inventory" role="tab" data-tab="inventory" aria-selected="true" aria-controls="view-inventory">
       <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 7h13M8 12h13M8 17h13M3 7h.01M3 12h.01M3 17h.01"/></svg>
       <span class="tab-label">Inventory</span>
     </button>
-    <button type="button" class="tab" data-tab="diagram">
+    <button type="button" class="tab" id="tab-diagram" role="tab" data-tab="diagram" aria-selected="false" aria-controls="view-diagram">
       <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="8" y="14" width="8" height="7" rx="1"/><path d="M6.5 10v2.5H12M17.5 10v2.5H12M12 12.5V14"/></svg>
       <span class="tab-label">Diagram</span>
     </button>
-    <button type="button" class="tab" data-tab="sheet">
+    <button type="button" class="tab" id="tab-sheet" role="tab" data-tab="sheet" aria-selected="false" aria-controls="view-sheet" aria-label="Cheat sheet">
       <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M7 3h8l5 5v13a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M15 3v5h5M8 13h8M8 17h5"/></svg>
-      <span class="tab-label">Cheat sheet</span>
+      <span class="tab-label"><span class="tab-label-full">Cheat sheet</span><span class="tab-label-short" aria-hidden="true">Sheet</span></span>
+    </button>
+    <button type="button" class="tab" id="tab-security" role="tab" data-tab="security" aria-selected="false" aria-controls="view-security">
+      <svg class="tab-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3l8 4v6c0 5-3.5 7.5-8 9-4.5-1.5-8-4-8-9V7l8-4z"/><path d="M9.5 12l1.8 1.8 3.7-3.8"/></svg>
+      <span class="tab-label">Security</span>
     </button>
   </nav>
 
-  <dialog id="host-dialog" class="modal">
-    <form id="host-form" method="dialog" autocomplete="off">
+  <dialog id="host-dialog" class="modal" aria-labelledby="host-dialog-title">
+    <form id="host-form" class="host-form" method="dialog" autocomplete="off">
       <h2 id="host-dialog-title">Add host</h2>
       <input type="hidden" name="id">
+      <div class="form-scroll">
+      <details class="form-section" open>
+        <summary>Host</summary>
       <div class="form-grid">
         <label>Name
           <input name="name" required maxlength="80" placeholder="pve1">
@@ -200,6 +287,11 @@
         <label class="span-2">Parent host
           <select name="parentId" id="host-parent"></select>
         </label>
+      </div>
+      </details>
+      <details class="form-section">
+        <summary>Power</summary>
+      <div class="form-grid">
         <label>Idle watts <span class="optional">optional</span>
           <input name="idleWatts" inputmode="decimal" placeholder="8">
         </label>
@@ -224,18 +316,68 @@
         <label class="span-2">Warranty date <span class="optional">optional</span>
           <input name="warrantyDate" type="date">
         </label>
+      </div>
+      </details>
+      <details class="form-section">
+        <summary>Security and recovery</summary>
+      <div class="form-grid">
+        <label class="span-2">Credentials location <span class="optional">optional</span>
+          <input name="credentialsLocation" placeholder="Password manager entry name, not the password" maxlength="200">
+        </label>
+        <label>OS / distro <span class="optional">optional</span>
+          <input name="os" placeholder="Proxmox VE, Debian, Ubuntu…" maxlength="80">
+        </label>
+        <label>Version <span class="optional">optional</span>
+          <input name="osVersion" placeholder="8.4 or 24.04" maxlength="40">
+        </label>
+        <label>Last patched <span class="optional">optional</span>
+          <input name="lastPatched" type="date">
+        </label>
+        <label>UPS
+          <select name="upsId" id="host-ups"></select>
+        </label>
+        <label>Shutdown order <span class="optional">optional</span>
+          <input name="shutdownOrder" inputmode="numeric" placeholder="1">
+        </label>
+        <label>Restore order <span class="optional">optional</span>
+          <input name="restoreOrder" inputmode="numeric" placeholder="1">
+        </label>
+        <label>Last restore test <span class="optional">optional</span>
+          <input name="lastRestoreTest" type="date">
+        </label>
+        <label>Cost weight <span class="optional">optional</span>
+          <input name="costWeight" inputmode="decimal" placeholder="1">
+        </label>
+        <label class="span-2 iot-check"><input type="checkbox" name="iot"> This is IoT gear
+        </label>
+        <label class="span-2">Restore steps <span class="optional">optional</span>
+          <textarea name="restoreSteps" rows="3" placeholder="How to bring this host back if the lab dies."></textarea>
+        </label>
         <label class="span-2">Notes
-          <textarea name="notes" rows="3" placeholder="Where it lives, credentials location, caveats…"></textarea>
+          <textarea name="notes" rows="3" placeholder="Where it lives, caveats… Don’t paste passwords."></textarea>
         </label>
       </div>
-      <div class="dialog-actions">
+      </details>
+      <details class="form-section">
+        <summary>Upgrade planner</summary>
+      <div class="form-grid">
+        <label>Replacement watts <span class="optional">optional</span>
+          <input name="replacementWatts" inputmode="decimal" placeholder="25">
+        </label>
+        <label>Replacement price <span class="optional">optional</span>
+          <input name="replacementPrice" inputmode="decimal" placeholder="350">
+        </label>
+      </div>
+      </details>
+      </div>
+      <div class="dialog-actions sticky-actions">
         <button type="button" class="quiet" id="host-cancel" value="cancel">Cancel</button>
         <button type="submit" class="primary">Save host</button>
       </div>
     </form>
   </dialog>
 
-  <dialog id="service-dialog" class="modal">
+  <dialog id="service-dialog" class="modal" aria-labelledby="service-dialog-title">
     <form id="service-form" method="dialog" autocomplete="off">
       <h2 id="service-dialog-title">Add service</h2>
       <input type="hidden" name="hostId">
@@ -250,6 +392,21 @@
         <label class="span-2">URL
           <input name="url" placeholder="https://192.168.1.10:8006" inputmode="url">
         </label>
+        <label>Exposure
+          <select name="exposure" id="service-exposure">
+            <option value="lan">LAN only</option>
+            <option value="forward">Port forward</option>
+            <option value="proxy">Reverse proxy</option>
+            <option value="tunnel">Tunnel</option>
+            <option value="vpn">VPN only</option>
+          </select>
+        </label>
+        <label>Public port <span class="optional">optional</span>
+          <input name="publicPort" placeholder="443" inputmode="numeric" maxlength="11">
+        </label>
+        <label>Cost weight <span class="optional">optional</span>
+          <input name="costWeight" inputmode="decimal" placeholder="1">
+        </label>
         <label class="span-2">Notes
           <textarea name="notes" rows="2"></textarea>
         </label>
@@ -261,23 +418,23 @@
     </form>
   </dialog>
 
-  <dialog id="incoming-dialog" class="modal">
+  <dialog id="incoming-dialog" class="modal" aria-labelledby="incoming-title">
     <form id="incoming-form" method="dialog">
       <h2 id="incoming-title">Received lab</h2>
       <p id="incoming-blurb" class="help"></p>
-      <div class="dialog-actions wrap">
-        <button type="button" class="quiet" id="incoming-cancel">Close</button>
+      <div class="dialog-actions stack">
+        <button type="button" class="primary" id="incoming-new">Save as a new lab</button>
         <button type="button" class="secondary" id="incoming-view">View only</button>
-        <button type="button" class="secondary" id="incoming-new">Save as a new lab</button>
-        <button type="button" class="secondary" id="incoming-replace">Replace this lab</button>
-        <button type="button" class="primary" id="incoming-merge">Merge into this lab</button>
+        <button type="button" class="quiet" id="incoming-replace">Replace this lab</button>
+        <button type="button" class="quiet" id="incoming-merge">Merge into this lab <span class="pro-badge">Pro</span></button>
+        <button type="button" class="quiet" id="incoming-cancel">Close</button>
       </div>
     </form>
   </dialog>
 
-  <dialog id="import-power-dialog" class="modal">
+  <dialog id="import-power-dialog" class="modal" aria-labelledby="import-power-title">
     <form id="import-power-form" method="dialog">
-      <h2>Import from Homelab Power</h2>
+      <h2 id="import-power-title">Import from Homelab Power</h2>
       <p class="help">Paste a Homelab Power share link (<code>#s=</code> calculator, <code>#b=</code> planner, or a shared <code>#p=</code> interchange). Opening it is free as a read-only view or as a new lab on your first lab. Merging into a lab you already have is Pro.</p>
       <label>Share link
         <textarea id="import-power-text" rows="4" placeholder="https://heemsec.github.io/homelab-power/#s=…"></textarea>
@@ -289,9 +446,9 @@
     </form>
   </dialog>
 
-  <dialog id="starters-dialog" class="modal">
+  <dialog id="starters-dialog" class="modal" aria-labelledby="starters-title">
     <form method="dialog">
-      <h2>Starter templates</h2>
+      <h2 id="starters-title">Starter templates</h2>
       <p class="help">Generic sample labs. Loading one into your first lab is free. Adding it as another lab is Pro.</p>
       <div id="starter-list" class="starter-list"></div>
       <div class="dialog-actions">
@@ -300,10 +457,20 @@
     </form>
   </dialog>
 
-  <dialog id="share-dialog" class="modal">
+  <dialog id="share-dialog" class="modal" aria-labelledby="share-title">
     <form method="dialog">
-      <h2>Share this lab</h2>
-      <p class="help">Anyone with the link can view a read-only copy. The data sits in the link itself. Nothing is uploaded.</p>
+      <h2 id="share-title">Share this lab</h2>
+      <p class="help">Anyone with the link can view a read-only copy. The data sits in the link itself. Nothing is uploaded. Encrypting the link is Pro.</p>
+      <label class="preview-pro"><input type="checkbox" id="share-encrypt"> Encrypt with a passphrase (Pro)</label>
+      <div id="share-pass-wrap" hidden>
+        <label>Passphrase
+          <input type="password" id="share-pass" minlength="8" autocomplete="new-password">
+        </label>
+        <label>Confirm
+          <input type="password" id="share-pass2" minlength="8" autocomplete="new-password">
+        </label>
+        <button type="button" class="secondary" id="share-make-encrypted">Create encrypted link</button>
+      </div>
       <label>Share link
         <input id="share-url" readonly>
       </label>
@@ -314,9 +481,9 @@
     </form>
   </dialog>
 
-  <dialog id="circuit-dialog" class="modal">
+  <dialog id="circuit-dialog" class="modal" aria-labelledby="circuit-title">
     <form id="circuit-form" method="dialog">
-      <h2>Lab circuit</h2>
+      <h2 id="circuit-title">Lab circuit</h2>
       <p class="help">Used for the 80% breaker check and the Power handoff. This stays free.</p>
       <div class="form-grid">
         <label>Mains
@@ -340,9 +507,60 @@
     </form>
   </dialog>
 
+  <dialog id="passphrase-dialog" class="modal" aria-labelledby="passphrase-title">
+    <form id="passphrase-form" method="dialog">
+      <h2 id="passphrase-title">Passphrase</h2>
+      <p id="passphrase-blurb" class="help"></p>
+      <label>Passphrase
+        <input type="password" id="passphrase-input" autocomplete="off">
+      </label>
+      <label id="passphrase-confirm-wrap" hidden>Confirm
+        <input type="password" id="passphrase-confirm" autocomplete="off">
+      </label>
+      <div class="dialog-actions">
+        <button type="button" class="quiet" id="passphrase-cancel">Cancel</button>
+        <button type="submit" class="primary">Continue</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="lock-dialog" class="modal" aria-labelledby="lock-title">
+    <form id="lock-setup-form" method="dialog">
+      <h2 id="lock-title">App lock</h2>
+      <p class="help">A PIN stays on this device as a salted hash, not as the PIN itself. On Android you can also unlock with biometrics. This is free.</p>
+      <label>New PIN (4–8 digits)
+        <input name="pin" id="lock-setup-pin" inputmode="numeric" maxlength="8" autocomplete="new-password">
+      </label>
+      <label>Confirm PIN
+        <input name="pin2" id="lock-setup-pin2" inputmode="numeric" maxlength="8" autocomplete="new-password">
+      </label>
+      <label class="preview-pro" id="lock-bio-wrap" hidden><input type="checkbox" id="lock-setup-bio"> Also unlock with biometrics</label>
+      <div class="dialog-actions wrap">
+        <button type="button" class="quiet" id="lock-setup-cancel">Close</button>
+        <button type="button" class="quiet danger-text" id="lock-setup-disable">Turn lock off</button>
+        <button type="submit" class="primary">Save lock</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="app-lock-gate" class="lock-gate" hidden>
+    <form id="lock-form" autocomplete="off">
+      <h2 id="lock-gate-title">Unlock Homelab Notebook</h2>
+      <p class="help">This notebook is locked on this device.</p>
+      <button type="button" id="lock-biometric" class="secondary" hidden>Use biometric unlock</button>
+      <label>PIN
+        <input id="lock-pin" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+      </label>
+      <button type="submit" class="primary">Unlock</button>
+      <p id="lock-error" class="flag" hidden>That PIN doesn’t match.</p>
+    </form>
+  </div>
+
   <div id="toast" role="status" aria-live="polite"></div>
   <script src="labs-core.js"></script>
+  <script src="security-core.js"></script>
   <script src="entitlement.js"></script>
+  <script src="app-lock.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

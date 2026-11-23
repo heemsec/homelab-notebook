@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'homelab-notebook-shell-v2';
+const CACHE = 'homelab-notebook-shell-v3';
 const FILES = [
   './',
   './index.html',
@@ -7,9 +7,12 @@ const FILES = [
   './styles.css',
   './theme.js',
   './labs-core.js',
+  './security-core.js',
   './entitlement.js',
+  './app-lock.js',
   './app.js',
   './pwa.js',
+  './data/eol.json',
   './manifest.webmanifest',
   './favicon.svg',
   './data/power-parts.json',

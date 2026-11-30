@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'homelab-notebook-shell-v6';
+const CACHE = 'homelab-notebook-shell-v7';
 const FILES = [
   './',
   './index.html',

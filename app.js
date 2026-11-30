@@ -771,8 +771,11 @@
         if (patch.eol || patch.near) extra += `<span><strong>EOL</strong> ${patch.eol} ended, ${patch.near} near</span>`;
       }
     }
+    const hostCount = (lab.hosts || []).length;
+    const svcCount = (lab.hosts || []).reduce((n, h) => n + (h.services || []).length, 0);
+    const hero = `<span class="summary-hero"><strong>In this lab</strong><span class="hero-row"><b class="hero-num">${hostCount}</b> host${hostCount === 1 ? "" : "s"}<b class="hero-num hero-num-2">${svcCount}</b> service${svcCount === 1 ? "" : "s"}</span></span>`;
     el.hidden = false;
-    el.innerHTML = `<span><strong>Power</strong> ${escapeHtml(watts)}${missing}</span><span><strong>Circuit</strong> ${escapeHtml(circuit)}${over} <button type="button" class="linkish" id="edit-circuit">Edit circuit</button></span><span><strong>Uptime</strong> ${uptime.backupMissing} missing backup${stale}</span>${extra}`;
+    el.innerHTML = hero + `<span><strong>Power</strong> ${escapeHtml(watts)}${missing}</span><span><strong>Circuit</strong> ${escapeHtml(circuit)}${over} <button type="button" class="linkish" id="edit-circuit">Edit circuit</button></span><span><strong>Uptime</strong> ${uptime.backupMissing} missing backup${stale}</span>${extra}`;
     const sum = $("#lab-chrome-summary");
     if (sum) {
       const labName = book && Core.activeLab(book) ? Core.activeLab(book).name : "Lab";
@@ -952,7 +955,7 @@
   function renderDiagram() {
     const mount = $("#diagram");
     if (!state.hosts.length) {
-      mount.innerHTML = `<p class="empty" style="box-shadow:none">Add a host to see a diagram.</p>`;
+      mount.innerHTML = `<p class="empty" style="box-shadow:none"><strong class="empty-title">Nothing to draw yet</strong><span class="empty-line">Add a host to see a diagram.</span></p>`;
       return;
     }
     const PAD = 16;
@@ -1691,7 +1694,7 @@
         }).join("")}</ul>`
       : `<p class="help">Add a UPS and assign hosts on the host form. Runtime uses usable battery × 0.8 and inverter efficiency × 0.9, and stays free.</p>`;
 
-    const costHtml = `<p class="help">Lab rate $${Number(lab.rate || 0.2).toFixed(3)}/kWh. About $${costs.month.toFixed(2)}/month for wall-power hosts. A host’s watts are split across its services and guests, equally or by cost weight.</p>` +
+    const costHtml = `<p class="help">Lab rate $${Number(lab.rate || 0.2).toFixed(3).replace(/0$/, "")} / kWh. About $${costs.month.toFixed(2)}/month for wall-power hosts. A host’s watts are split across its services and guests, equally or by cost weight.</p>` +
       (costs.rows.some((r) => r.shares.length)
         ? `<ul class="sec-list">${costs.rows.filter((r) => r.total != null).map((r) => `<li><strong>${escapeHtml(r.host.name)}</strong> · $${r.total.toFixed(2)}/mo${r.shares.length ? "<div>" + r.shares.map((s) => escapeHtml(s.name) + " $" + s.cost.toFixed(2)).join(" · ") + "</div>" : ""}</li>`).join("")}</ul>`
         : "");

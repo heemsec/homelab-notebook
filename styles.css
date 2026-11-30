@@ -487,6 +487,8 @@ label{letter-spacing:.01em}
 .section-head h2{font-size:1.375rem}
 .card,.sec-card,.cheat-sheet,.diagram-wrap,.pro-card{border-radius:var(--radius-lg);border-color:var(--line)}
 .sec-list li,.sheet-card,.starter-item{border-radius:14px;background:var(--surface-1);border-color:var(--line)}
+.starter-item{color:var(--text)}
+.optional{opacity:1;color:var(--muted)}
 .health-ring{border-color:var(--accent);box-shadow:0 0 0 6px var(--accent-soft)}
 
 /* Settings: grouped list rows */
@@ -893,3 +895,39 @@ button.danger-text,[data-theme="light"] button.danger-text,.settings-actions but
 .palette-lock{margin-left:auto;display:inline-flex;align-items:center;gap:4px;flex:none;font-size:.6875rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:2px 8px}
 .palette-lock svg{width:12px;height:12px}
 :root[data-pro-themes="unlocked"] .palette-lock{display:none}
+
+/* 1.3.2 polish (visual and wording only) */
+/* Lab overview: host and service counts are the hero */
+.lab-summary>.summary-hero{grid-column:1/-1;display:flex;flex-direction:column;justify-content:center;background:color-mix(in srgb,var(--accent) 8%,var(--surface-1));border-color:color-mix(in srgb,var(--accent) 30%,var(--line))}
+.summary-hero .hero-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 6px;font-size:.875rem;color:var(--muted)}
+.summary-hero .hero-num{font-size:1.75rem;line-height:1.1;font-weight:700;color:var(--text);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.summary-hero .hero-num-2{margin-left:14px;font-size:1.375rem}
+@media(min-width:841px){
+  .lab-chrome-panel > .lab-summary:not([hidden]){align-items:stretch}
+  .lab-summary>.summary-hero{min-width:240px;padding:10px 16px}
+}
+/* Appearance: the Pro badge sits on one line at the end of the row */
+.palette-option{min-height:3rem}
+.palette-name{flex:1}
+.palette-lock{white-space:nowrap;align-self:center}
+/* 48px touch targets */
+a.svc-url{display:inline-flex;align-items:center;min-height:3rem}
+#edit-circuit{display:inline-block;padding:15px 4px;margin:-15px -4px}
+.preview-pro{display:inline-flex;align-items:center;gap:8px;min-height:3rem}
+.skip-link{min-height:3rem;box-sizing:border-box;display:inline-flex;align-items:center}
+/* Compact pill tabs on tablet and desktop */
+@media(min-width:841px){
+  nav.tabs{align-self:flex-start;width:fit-content;max-width:calc(100% - 64px);margin:16px 0 8px calc(max(0px,(100% - 1280px)/2) + 32px);padding:4px;gap:2px;background:var(--surface-1);border:1px solid var(--line);border-radius:var(--radius-pill)}
+  nav.tabs .tab{padding:8px 18px;min-height:3rem}
+}
+/* Settings: pair related cards on wide screens */
+@media(min-width:1024px){
+  .settings-stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-width:none}
+  .settings-stack>#proCard,.settings-stack>#supportCard,.settings-stack>#saved-meta{grid-column:1/-1}
+  #supportCard,.settings-stack>#proCard{max-width:none;margin-left:0;margin-right:0}
+}
+/* Calmer empty states */
+.empty{display:flex;flex-direction:column;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface-1);padding:36px 24px 30px;color:var(--muted);font-size:.875rem;line-height:1.6;max-width:36rem;margin-left:auto;margin-right:auto;width:100%;box-sizing:border-box}
+.empty .empty-title{color:var(--text);font-size:1rem;font-weight:650}
+.empty .empty-line{max-width:28rem}
+#empty-state::before{background:var(--accent-soft) var(--empty-icon) no-repeat 50% 50%/30px;width:56px;height:56px;border-radius:18px;margin-bottom:8px}

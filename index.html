@@ -116,11 +116,12 @@
         <button type="submit" class="secondary">Add</button>
       </form>
       <p id="empty-state" class="empty" hidden>
-        No hosts yet. Add one above,
+        <strong class="empty-title">No hosts yet</strong>
+        <span class="empty-line">Add one above,
         <button type="button" class="linkish" id="empty-starters">start from a template</button>,
         or
         <button type="button" class="linkish" id="empty-example">load example data</button>
-        to see a small Proxmox lab.
+        to see a small Proxmox lab.</span>
       </p>
       <p id="no-results" class="empty" hidden>No hosts match that search.</p>
       <div id="host-list" class="host-list"></div>
@@ -200,7 +201,7 @@
             <label class="palette-option"><input type="radio" name="palette" value="night-rack"><span class="palette-swatch" data-swatch="night-rack" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">Night Rack<small>Navy and cyan, refreshed</small></span></label>
             <label class="palette-option"><input type="radio" name="palette" value="classic"><span class="palette-swatch" data-swatch="classic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">Classic<small>The original Homelab Notebook colors</small></span></label>
           </fieldset>
-          <p class="help">Graphite, Night Rack and Classic are free. Rack Green, Amber Console, GNOME and KDE are part of Pro. Light or dark still follows the sun and moon button, and the color theme is saved on this device only.</p>
+          <p class="help">Three themes are free, and four come with Pro. Light or dark follows the sun and moon button.</p>
         </section>
         <section class="card settings-card settings-danger" aria-labelledby="settings-danger-title">
           <h3 id="settings-danger-title">Reset</h3>

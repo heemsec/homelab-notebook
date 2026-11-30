@@ -193,14 +193,14 @@
           <fieldset class="palette-picker" id="palette-picker">
             <legend class="sr-only">Color theme</legend>
             <label class="palette-option"><input type="radio" name="palette" value="graphite" checked><span class="palette-swatch" data-swatch="graphite" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">Graphite<small>Default. Neutral grey with a violet accent</small></span></label>
-            <label class="palette-option"><input type="radio" name="palette" value="rack-green"><span class="palette-swatch" data-swatch="rack-green" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">Rack Green<small>Deep green, like rack status lights</small></span></label>
-            <label class="palette-option"><input type="radio" name="palette" value="amber-console"><span class="palette-swatch" data-swatch="amber-console" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">Amber Console<small>Warm amber on charcoal</small></span></label>
-            <label class="palette-option"><input type="radio" name="palette" value="gnome"><span class="palette-swatch" data-swatch="gnome" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">GNOME<small>Adwaita greys with GNOME blue</small></span></label>
-            <label class="palette-option"><input type="radio" name="palette" value="kde"><span class="palette-swatch" data-swatch="kde" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">KDE<small>Breeze greys with Plasma blue</small></span></label>
+            <label class="palette-option"><input type="radio" name="palette" value="rack-green" data-label="Rack Green" data-pro="true"><span class="palette-swatch" data-swatch="rack-green" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">Rack Green<small>Deep green, like rack status lights</small></span><span class="palette-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pro</span></label>
+            <label class="palette-option"><input type="radio" name="palette" value="amber-console" data-label="Amber Console" data-pro="true"><span class="palette-swatch" data-swatch="amber-console" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">Amber Console<small>Warm amber on charcoal</small></span><span class="palette-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pro</span></label>
+            <label class="palette-option"><input type="radio" name="palette" value="gnome" data-label="GNOME" data-pro="true"><span class="palette-swatch" data-swatch="gnome" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">GNOME<small>Adwaita greys with GNOME blue</small></span><span class="palette-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pro</span></label>
+            <label class="palette-option"><input type="radio" name="palette" value="kde" data-label="KDE" data-pro="true"><span class="palette-swatch" data-swatch="kde" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">KDE<small>Breeze greys with Plasma blue</small></span><span class="palette-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pro</span></label>
             <label class="palette-option"><input type="radio" name="palette" value="night-rack"><span class="palette-swatch" data-swatch="night-rack" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">Night Rack<small>Navy and cyan, refreshed</small></span></label>
             <label class="palette-option"><input type="radio" name="palette" value="classic"><span class="palette-swatch" data-swatch="classic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">Classic<small>The original Homelab Notebook colors</small></span></label>
           </fieldset>
-          <p class="help">Light or dark still follows the sun and moon button. The color theme is saved on this device only.</p>
+          <p class="help">Graphite, Night Rack and Classic are free. Rack Green, Amber Console, GNOME and KDE are part of Pro. Light or dark still follows the sun and moon button, and the color theme is saved on this device only.</p>
         </section>
         <section class="card settings-card settings-danger" aria-labelledby="settings-danger-title">
           <h3 id="settings-danger-title">Reset</h3>
@@ -227,6 +227,7 @@
                 <li>Extra labs, backups, and encrypted shares</li>
                 <li>CSV export, and merge or re-sync of a received lab</li>
                 <li>Exposure map, disaster-recovery card, and lab health score</li>
+                <li>Rack Green, Amber Console, GNOME, and KDE color themes</li>
               </ul>
             </div>
           </div>

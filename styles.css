@@ -888,3 +888,8 @@ button.danger-text,[data-theme="light"] button.danger-text,.settings-actions but
 .palette-swatch[data-swatch="kde"]{--sw-a:#1B1E20;--sw-b:#2A2E32;--sw-c:#3DAEE9;--sw-d:#EFF0F1;--sw-e:#1A6496}
 .palette-swatch[data-swatch="night-rack"]{--sw-a:#0B1628;--sw-b:#163456;--sw-c:#7EC8F2;--sw-d:#F3F8FC;--sw-e:#2B5FC4}
 .palette-swatch[data-swatch="classic"]{--sw-a:#0B1628;--sw-b:#163456;--sw-c:#7EC8F2;--sw-d:#F7FBFE;--sw-e:#2B5FC4}
+
+/* Pro color themes */
+.palette-lock{margin-left:auto;display:inline-flex;align-items:center;gap:4px;flex:none;font-size:.6875rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line-strong);border-radius:999px;padding:2px 8px}
+.palette-lock svg{width:12px;height:12px}
+:root[data-pro-themes="unlocked"] .palette-lock{display:none}

@@ -2224,11 +2224,13 @@
       preview.addEventListener("change", () => {
         Entitlement.setPreview(preview.checked);
         try { localStorage.setItem(PREVIEW_KEY, String(preview.checked)); } catch {}
+        syncPaletteEntitlement();
         render();
       });
     }
     window.addEventListener("notebook:entitlement", render);
     window.addEventListener("notebook:pro", render);
+    bindPalettePicker();
 
     const shareEncrypt = $("#share-encrypt");
     if (shareEncrypt) {
@@ -2469,6 +2471,35 @@
     }
   }
 
+  // Color themes: Graphite, Night Rack and Classic are free; the rest are Pro (theme.js applies them).
+  function syncPaletteEntitlement() {
+    const Palette = window.HomelabPalette;
+    if (!Palette) return;
+    const pro = hasPro();
+    if (Entitlement && Entitlement.usesStore()) {
+      try { localStorage.setItem("homelab-notebook-pro-hint", pro ? "1" : "0"); } catch {}
+    }
+    Palette.setProAllowed(pro);
+  }
+
+  function bindPalettePicker() {
+    const Palette = window.HomelabPalette;
+    if (!Palette) return;
+    $$('input[name="palette"]').forEach((input) => {
+      input.addEventListener("change", () => {
+        if (!input.checked) return;
+        if (Palette.isPro(input.value) && needPro("The " + (input.dataset.label || "selected") + " color theme")) {
+          const current = Palette.get();
+          $$('input[name="palette"]').forEach((other) => { other.checked = other.value === current; });
+          return;
+        }
+        Palette.set(input.value);
+      });
+    });
+    window.addEventListener("notebook:entitlement", syncPaletteEntitlement);
+    window.addEventListener("notebook:pro", syncPaletteEntitlement);
+  }
+
   async function init() {
     if (Entitlement && !Entitlement.usesStore()) {
       try { Entitlement.setPreview(localStorage.getItem(PREVIEW_KEY) === "true"); } catch {}
@@ -2478,6 +2509,7 @@
     applyLab(Core ? Core.activeLab(book).state : book.labs[0].state, { readonly: false });
     if (loaded.fresh) persist();
     bind();
+    syncPaletteEntitlement();
     if (Lock && Lock.isEnabled()) {
       lockUnlocked = false;
       await unlockGate(true);

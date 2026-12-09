@@ -35,7 +35,7 @@ header.home-banner .home-tag{font-size:clamp(12px,3.1vw,15px);font-weight:450;le
 .view{padding:12px 0 32px}
 .toolbar,.section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:15px}
 .filters{display:flex;flex-wrap:wrap;gap:8px}
-.chip{background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:30px;padding:8px 14px;min-height:3rem;font-size:0.875rem;font-weight:650}
+.chip{background:var(--card);color:var(--muted);border:1px solid var(--line);border-radius:30px;padding:8px 14px;min-height:3rem;min-width:3rem;font-size:0.875rem;font-weight:650}
 .chip.is-active{background:var(--accent);color:var(--accent-ink);border-color:transparent}
 .help,.muted{color:var(--muted);font-size:13px;margin:0}
 .help{font-size:13px;line-height:1.6}
@@ -1077,3 +1077,5 @@ footer .footer-tag{margin-top:14px;font-size:.875rem;font-weight:800;color:var(-
   #view-sheet .section-head{margin-bottom:10px}
 }
 @media print{body::before,.tab-heroes{display:none!important}}
+
+.crash-row{display:flex;align-items:center;gap:10px;min-height:3rem;font-weight:650;cursor:pointer}.crash-row input{width:1.25rem;height:1.25rem;margin:0;flex:none}

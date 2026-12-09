@@ -6,7 +6,7 @@
   else { root.NotebookBilling = api; api.start(root); }
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
-  const PRO = "homelabnotebook_pro_unlock";
+  const PRO = "pro_themes";
   const TIPS = ["homelabnotebook_tip_small", "homelabnotebook_tip_medium", "homelabnotebook_tip_large"];
   const TIP_NAMES = ["Small tip", "A little extra", "Big thanks"];
 
@@ -21,16 +21,18 @@
     else if (s.proPending) status = "Your payment is still going through. Pro will be ready when Google Play confirms it.";
     else if (!price) status = "Pro isn’t on sale in Google Play yet. The free notebook is ready to use.";
     else status = "Pay once for Pro. The free notebook stays free.";
-    if (ready && s.message) status += " " + s.message;
+    const off = ready && s.proEnabled === false;
+    if (off && !s.pro) status = "Pro purchases aren’t turned on in this build yet, so Pro stays locked. The free notebook is ready to use.";
+    else if (ready && s.message) status += " " + s.message;
     const pending = Array.isArray(s.pendingTips) ? s.pendingTips : [];
     return {
       pro: s.pro === true,
       supporter: false,
       status,
       proName: s.pro ? "Pro is yours" : s.proPending ? "Payment pending" : "Get Pro",
-      proPrice: s.pro || s.proPending ? "" : (price || ""),
-      proLabel: s.pro ? "Pro is yours" : s.proPending ? "Payment pending" : price ? `Get Pro (${price})` : "Get Pro",
-      proDisabled: !!(s.pro || s.proPending || !ready || !price),
+      proPrice: s.pro || s.proPending || off ? "" : (price || ""),
+      proLabel: s.pro ? "Pro is yours" : s.proPending ? "Payment pending" : price && !off ? `Get Pro (${price})` : "Get Pro",
+      proDisabled: !!(s.pro || s.proPending || off || !ready || !price),
       tips: TIPS.map((id, i) => ({
         id,
         name: pending.includes(id) ? "Tip pending" : TIP_NAMES[i],

@@ -2,23 +2,33 @@
 
 Nothing in this repo charges a card. The web build never loads the purchase UI. The Android app does, through the PlayBilling Capacitor plugin.
 
-Product ids are namespaced so they never collide with Homelab Power.
+The Pro product id is `pro_themes` (one-time, non-consumable, $2.99). **One purchase unlocks every Pro feature** (extra labs, backups, CSV and encrypted exports, merge and re-sync, the exposure map, recovery card and health score, and the four Pro color themes): the whole app asks a single "has Pro" flag. Purchase and **Restore purchases** go through Google's official Play Billing Library (wrapped by our small PlayBilling Capacitor plugin).
+
+Verification is on the device only. There is no server and no server URL anywhere:
+
+1. Google Play returns the purchase JSON and its signature. The plugin checks the signature against the Play licensing public key (RSA, SHA1withRSA). Anything that doesn't verify is ignored.
+2. A verified, purchased `pro_themes` that isn't acknowledged yet is acknowledged with Google Play (within Play's 3-day window; retried on every query until it sticks).
+3. The plugin calls `queryPurchasesAsync` on every launch and every resume, and again on Restore. A refunded or revoked purchase is no longer returned, so Pro locks again. Only when Play can't be reached at all does the app fall back to the last state Play confirmed on this device.
+
+**Fail safe:** if the build has no license key (or the placeholder `PLAY_LICENSE_KEY_NOT_SET`), nothing verifies. Pro stays locked, **Get Pro** is disabled ("Pro purchases aren't turned on in this build yet") and no purchase is acknowledged. Do not publish a build with the placeholder.
+
+On the web and the installed page Pro stays locked and Settings says "Pro is available in the Android app." There is no preview switch in the UI.
 
 ## Products
 
-| Product id | Kind | Price (US, before local prices) | What it does |
+| Product id | Kind | Price | What it does |
 |---|---|---|---|
-| `homelabnotebook_pro_unlock` | Non-consumable | $2.99 | Unlocks Pro on devices signed in to the same Google account. |
-| `homelabnotebook_tip_small` | Consumable | $0.99 | A tip. Unlocks nothing. Can be bought again. |
-| `homelabnotebook_tip_medium` | Consumable | $2.99 | A tip. Unlocks nothing. Can be bought again. |
-| `homelabnotebook_tip_large` | Consumable | $4.99 | A tip. Unlocks nothing. Can be bought again. |
+| `pro_themes` | Non-consumable | $2.99 in Play Console (the app shows whatever price Play returns) | Unlocks Pro on devices signed in to the same Google account. |
+| `homelabnotebook_tip_small` | Consumable | Set in Play Console (suggested $0.99) | A tip. Unlocks nothing. Can be bought again. |
+| `homelabnotebook_tip_medium` | Consumable | Set in Play Console (suggested $2.99) | A tip. Unlocks nothing. Can be bought again. |
+| `homelabnotebook_tip_large` | Consumable | Set in Play Console (suggested $4.99) | A tip. Unlocks nothing. Can be bought again. |
 
 Prices on the buttons are the localized strings Play returns. The app does not invent a price.
 
 ## Where it shows up
 
-- Web and the installed page: Preview Pro stays as it is. Tip buttons are not in the page.
-- Android: Preview Pro is hidden. **Get Pro** and **Restore purchases** sit with the labs. A **Leave a tip** section with the three tips is only in the Android app.
+- Web and the installed page: Pro stays locked and Settings says Pro is available in the Android app. Tip buttons are not in the page.
+- Android: **Get Pro** and **Restore purchases** sit with the labs. A **Leave a tip** section with the three tips is only in the Android app.
 
 ## What Pro unlocks in this app
 
@@ -34,11 +44,21 @@ Pro in Notebook does not require Pro in Homelab Power, and the other way around.
 
 Create and activate these one-time products on the Homelab Notebook application (`io.github.heemsec.homelabnotebook`):
 
-- `homelabnotebook_pro_unlock` (non-consumable, $2.99 US)
-- `homelabnotebook_tip_small` (consumable, $0.99 US)
-- `homelabnotebook_tip_medium` (consumable, $2.99 US)
-- `homelabnotebook_tip_large` (consumable, $4.99 US)
+- `pro_themes` (non-consumable; price chosen by Nick)
+- `homelabnotebook_tip_small` (consumable)
+- `homelabnotebook_tip_medium` (consumable)
+- `homelabnotebook_tip_large` (consumable)
 
-The tips are consumable because the app calls `consumeAsync`. Put the Play licensing public key in `keys/play.properties` as `playLicenseKey=...` before testing tips. Without it, tip prices are omitted and tip buttons stay disabled. There is still no server.
+The tips are consumable because the app calls `consumeAsync`. Play Console also needs a Payments merchant profile, tax information and the products created and active before any purchase can be tested.
 
-The plugin payload matches Homelab Power (`getState`, `restore`, `purchase`, `billingUpdate`, `pendingTips`). Grant Pro only for a `PURCHASED` `homelabnotebook_pro_unlock`, then acknowledge it. Never grant Pro for a tip. Never consume Pro. Consume a verified tip so it can be bought again.
+### Where to paste the Play licensing key
+
+Play Console > your app > Monetize > Monetization setup > **Licensing** > "Base64-encoded RSA public key". The key is never committed. `android/app/build.gradle` reads it from, in order:
+
+1. the Gradle property: `./gradlew bundleRelease -PplayLicenseKey=MIIBIj...` (or `playLicenseKey=...` in `~/.gradle/gradle.properties`),
+2. the environment variable `PLAY_LICENSE_KEY`,
+3. the git-ignored local file `keys/play.properties` (`playLicenseKey=MIIBIj...`).
+
+If none is set the build uses the placeholder `PLAY_LICENSE_KEY_NOT_SET` and prints a warning. Tip prices and Pro purchasing both need the key. The key is public, but keep it out of the repo anyway so each build says where it came from.
+
+The plugin payload matches Homelab Power (`getState`, `restore`, `purchase`, `billingUpdate`, `pendingTips`). Grant Pro only for a `PURCHASED` `pro_themes`, then acknowledge it. Never grant Pro for a tip. Never consume Pro. Consume a verified tip so it can be bought again.

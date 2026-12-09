@@ -1,4 +1,5 @@
-/* Who has Pro. On the web or the installed page, a local testing preview (or a provider) decides.
+/* Who has Pro. On the web or the installed page Pro is locked (no user-facing switch); setPreview and
+ * setProvider exist only for the automated tests and for a future provider.
  * Inside the Android app, Google Play's answer from the native PlayBilling plugin decides,
  * and the testing preview is ignored. No prices, tokens, or purchase logic live here. */
 (function (root, factory) {

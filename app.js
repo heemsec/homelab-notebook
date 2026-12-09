@@ -1,8 +1,8 @@
 (() => {
   const STORAGE_KEY = "homelab-notebook-v1";
   const BOOK_KEY = "homelab-notebook-book-v1";
-  const PREVIEW_KEY = "homelab-notebook-preview-pro";
   const ONBOARD_KEY = "homelab-notebook-onboarded-v12";
+  const MAX_IMPORT_BYTES = 5 * 1024 * 1024; // files bigger than this are refused before they are read
   const POWER_URL = "https://heemsec.github.io/homelab-power/";
   const NOTEBOOK_URL = "https://heemsec.github.io/homelab-notebook/";
   const Core = typeof globalThis !== "undefined" ? globalThis.NotebookCore : null;
@@ -515,6 +515,23 @@
     else if (opts && opts.readonly === false) state.readonly = false;
   }
 
+  // Only used if the user opted in to crash reports: every free-text value in the saved labs, so the
+  // reporter can strip them from an error message before it leaves the device (see crash-reports.js).
+  const labStrings = function () {
+    const out = new Set();
+    const walk = (v, depth) => {
+      if (out.size > 2000 || depth > 8 || v == null) return;
+      if (typeof v === "string") { const t = v.trim(); if (t.length >= 4 && t.length <= 300 && !/^(true|false|null|undefined|none)$/i.test(t)) out.add(t); }
+      else if (Array.isArray(v)) v.forEach(x => walk(x, depth + 1));
+      else if (typeof v === "object") Object.keys(v).forEach(k => { if (k !== "id") walk(v[k], depth + 1); });
+    };
+    try { walk(JSON.parse(localStorage.getItem(STORAGE_KEY) || "null"), 0); } catch (e) { /* ignore */ }
+    try { walk(JSON.parse(localStorage.getItem(BOOK_KEY) || "null"), 0); } catch (e) { /* ignore */ }
+    try { walk(state.hosts, 0); walk(state.name, 0); } catch (e) { /* ignore */ }
+    return Array.from(out);
+  };
+  if (typeof window !== "undefined") window.HomelabLabStrings = labStrings;
+
   function currentLab() {
     return {
       version: 1,
@@ -655,7 +672,7 @@
     const store = Entitlement && Entitlement.usesStore();
     const hint = store
       ? " Get Pro in Settings, or restore a purchase you already made."
-      : " Preview Pro on this browser from Settings, or get Pro in the Android app.";
+      : " Pro is available in the Android app.";
     toast(String(what).replace(/,\s*$/, "") + " is part of Pro." + hint);
     setTab("settings");
     const card = document.getElementById("proCard");
@@ -761,7 +778,7 @@
     const circuit = `${power.circuit.voltage} V / ${power.circuit.breaker} A (80% = ${power.limit.toFixed(0)} W)`;
     const over = power.over80 ? ' <span class="flag">Over 80% of the breaker</span>' : "";
     const missing = power.missing.length ? ` · ${power.missing.length} host${power.missing.length === 1 ? "" : "s"} missing watts` : "";
-    const stale = uptime.stale ? ` <span class="flag">${uptime.stale} stale</span>` : "";
+    const stale = uptime.stale ? ` · <span class="flag">${uptime.stale} stale</span>` : "";
     let extra = "";
     if (Sec) {
       const certs = Sec.labCerts(lab);
@@ -775,7 +792,7 @@
     const svcCount = (lab.hosts || []).reduce((n, h) => n + (h.services || []).length, 0);
     const hero = `<span class="summary-hero"><strong>In this lab</strong><span class="hero-row"><b class="hero-num">${hostCount}</b> host${hostCount === 1 ? "" : "s"}<b class="hero-num hero-num-2">${svcCount}</b> service${svcCount === 1 ? "" : "s"}</span></span>`;
     el.hidden = false;
-    el.innerHTML = hero + `<span><strong>Power</strong> ${escapeHtml(watts)}${missing}</span><span><strong>Circuit</strong> ${escapeHtml(circuit)}${over} <button type="button" class="linkish" id="edit-circuit">Edit circuit</button></span><span><strong>Uptime</strong> ${uptime.backupMissing} missing backup${stale}</span>${extra}`;
+    el.innerHTML = hero + `<span><strong>Power</strong> ${escapeHtml(watts)}${missing}</span><span><strong>Circuit</strong> ${escapeHtml(circuit)}${over} <button type="button" class="linkish" id="edit-circuit">Edit circuit</button></span><span><strong>Uptime</strong> ${uptime.backupMissing} missing backup${uptime.backupMissing === 1 ? "" : "s"}${stale}</span>${extra}`;
     const sum = $("#lab-chrome-summary");
     if (sum) {
       const labName = book && Core.activeLab(book) ? Core.activeLab(book).name : "Lab";
@@ -1357,6 +1374,22 @@
     toast("Notebook cleared");
   }
 
+  // "Delete all my data": every lab, setting, the app lock and the offline copy. Nothing leaves the device.
+  async function deleteAllData() {
+    if (guardWrite()) return;
+    if (!confirm("Delete ALL Homelab Notebook data from this device? This erases every lab, your settings, the app lock and the offline copy. It cannot be undone, unless you already exported a file.")) return;
+    if (!confirm("Last check: really delete everything and start fresh?")) return;
+    try {
+      Object.keys(localStorage).filter((k) => k.indexOf("homelab-notebook") === 0).forEach((k) => localStorage.removeItem(k));
+    } catch {}
+    try { sessionStorage.clear(); } catch {}
+    try {
+      if (window.caches) await Promise.all((await caches.keys()).filter((k) => k.indexOf("homelab-notebook") === 0).map((k) => caches.delete(k)));
+      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) await Promise.all((await navigator.serviceWorker.getRegistrations()).map((r) => r.unregister()));
+    } catch {}
+    location.replace(location.pathname);
+  }
+
   function readHostForm(form) {
     return {
       id: form.id.value,
@@ -1661,7 +1694,7 @@
           <div class="health-ring" aria-label="Lab health ${health.score} of 100">${health.score}</div>
           <div class="health-breakdown">${health.breakdown.map((b) => `<div><span>${escapeHtml(b.label)} · ${escapeHtml(b.notes)}</span><strong>${b.score}/${b.max}</strong></div>`).join("")}</div>
         </div>`
-      : `<p class="help">The lab health score (0–100) with a breakdown is part of Pro. ${hasPro() ? "" : "Preview Pro on the web, or unlock Pro in the Android app."}</p>`;
+      : `<p class="help">The lab health score (0–100) with a breakdown is part of Pro. ${hasPro() ? "" : "Pro is available in the Android app."}</p>`;
 
     const exposureHtml = hasPro()
       ? (exposure.findings.length
@@ -1672,7 +1705,7 @@
     const patchHtml = patch.hosts.filter((h) => h.host.os || h.stalePatch).length
       ? `<ul class="sec-list">${patch.hosts.map((h) => {
           if (!h.host.os && !h.stalePatch) return "";
-          const label = h.status === "eol" || h.status === "previous-major" ? "EOL" : h.status === "near" ? "Near EOL" : h.stalePatch ? "Patch older than 30 days" : "OK";
+          const label = h.status === "eol" || h.status === "previous-major" ? "EOL" : h.status === "near" ? "Near EOL" : h.stalePatch ? (h.host.lastPatched ? "Patch older than 30 days" : "No patch date set") : "OK";
           return `<li><strong>${escapeHtml(h.host.name)}</strong> · ${escapeHtml(h.host.os || "OS not set")} ${escapeHtml(h.host.osVersion || "")} · ${escapeHtml(label)}${h.eolDate ? " · " + escapeHtml(h.eolDate) : ""}</li>`;
         }).join("")}</ul>`
       : `<p class="help">Add an OS and last-patched date on a host to track EOL and stale patches. Dates come from a bundled table (endoflife.date, checked 2026-11-15); nothing is fetched live.</p>`;
@@ -2086,6 +2119,7 @@
       const file = e.target.files && e.target.files[0];
       e.target.value = "";
       if (!file || guardWrite()) return;
+      if (file.size > MAX_IMPORT_BYTES) { alert("That file is too large to import (the limit is 5 MB)."); return; }
       try {
         const lab = normalizeLab(JSON.parse(await file.text()));
         if (state.hosts.length && !confirm("Replace the current notebook with the imported file?")) return;
@@ -2129,6 +2163,7 @@
       const file = e.target.files && e.target.files[0];
       e.target.value = "";
       if (!file || needPro("Restoring a backup")) return;
+      if (file.size > MAX_IMPORT_BYTES) { alert("That backup file is too large to restore (the limit is 5 MB)."); return; }
       try {
         let parsed = JSON.parse(await file.text());
         if (parsed && parsed.alg === "PBKDF2-SHA256-AES-GCM") {
@@ -2221,16 +2256,9 @@
     $("#load-example").addEventListener("click", () => loadExample(false));
     $("#empty-example").addEventListener("click", () => loadExample(false));
     $("#clear-data").addEventListener("click", clearData);
-    const preview = $("#previewPro");
-    if (preview && Entitlement) {
-      preview.checked = Entitlement.isPreview();
-      preview.addEventListener("change", () => {
-        Entitlement.setPreview(preview.checked);
-        try { localStorage.setItem(PREVIEW_KEY, String(preview.checked)); } catch {}
-        syncPaletteEntitlement();
-        render();
-      });
-    }
+    $("#delete-all-data").addEventListener("click", deleteAllData);
+    const webNote = $("#proWebNote");
+    if (webNote && Entitlement && Entitlement.usesStore()) webNote.hidden = true;
     window.addEventListener("notebook:entitlement", render);
     window.addEventListener("notebook:pro", render);
     bindPalettePicker();
@@ -2504,9 +2532,6 @@
   }
 
   async function init() {
-    if (Entitlement && !Entitlement.usesStore()) {
-      try { Entitlement.setPreview(localStorage.getItem(PREVIEW_KEY) === "true"); } catch {}
-    }
     const loaded = loadBook();
     book = loaded.book;
     applyLab(Core ? Core.activeLab(book).state : book.labs[0].state, { readonly: false });

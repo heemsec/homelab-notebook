@@ -1,9 +1,10 @@
 'use strict';
-const CACHE = 'homelab-notebook-shell-v8';
+const CACHE = 'homelab-notebook-shell-v9';
 const FILES = [
   './',
   './index.html',
   './privacy.html',
+  './terms.html',
   './styles.css',
   './theme.js',
   './labs-core.js',
@@ -11,6 +12,7 @@ const FILES = [
   './entitlement.js',
   './app-lock.js',
   './app.js',
+  './crash-reports.js',
   './pwa.js',
   './data/eol.json',
   './manifest.webmanifest',
@@ -34,7 +36,7 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin) return;
   if (event.request.mode === 'navigate') {
-    const page = url.pathname.endsWith('/privacy.html') ? './privacy.html' : './index.html';
+    const page = url.pathname.endsWith('/privacy.html') ? './privacy.html' : url.pathname.endsWith('/terms.html') ? './terms.html' : './index.html';
     event.respondWith(
       caches.match(new URL(page, self.registration.scope)).then(hit => hit || fetch(event.request))
     );

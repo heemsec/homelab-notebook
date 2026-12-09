@@ -228,11 +228,22 @@
         </section>
         <section class="card settings-card settings-danger" aria-labelledby="settings-danger-title">
           <h3 id="settings-danger-title">Reset</h3>
-          <p class="help">These replace or erase what is stored on this device.</p>
+          <p class="help">These replace or erase what is stored on this device. “Clear data” empties the open lab. “Delete all my data” erases every lab, your settings, the app lock and the offline copy, then restarts the notebook. Purchases live with your Google account and aren’t affected.</p>
           <div class="settings-actions">
             <button type="button" id="load-example" class="secondary"><span class="row-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/></svg></span><span class="row-label">Load example data</span></button>
             <button type="button" id="clear-data" class="quiet danger-text"><span class="row-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M10 11v6M14 11v6"/></svg></span><span class="row-label">Clear data</span></button>
+            <button type="button" id="delete-all-data" class="quiet danger-text"><span class="row-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13M9.5 11.5l5 5M14.5 11.5l-5 5"/></svg></span><span class="row-label">Delete all my data</span></button>
           </div>
+        </section>
+        <section class="card settings-card" aria-labelledby="settings-crash-title">
+          <h3 id="settings-crash-title">Crash reports</h3>
+          <label class="crash-row" for="crash-reports"><input type="checkbox" id="crash-reports"> <span>Send crash reports</span></label>
+          <p class="help">Off by default. If you turn it on and the app crashes, it sends the error and app version to the developer, never your lab, names, addresses or notes. <a href="privacy.html#crash-reports">Details</a></p>
+          <p class="help" id="crash-status" role="status"></p>
+        </section>
+        <section class="card settings-card" aria-labelledby="settings-help-title">
+          <h3 id="settings-help-title">Help and contact</h3>
+          <p class="help">Questions, bugs or ideas? Email <a data-contact href="mailto:heems.sec@gmail.com">heems.sec@gmail.com</a>. <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms</a></p>
         </section>
         <div id="proCard" class="pro-card">
           <h2 class="section-heading">Pro</h2>
@@ -255,8 +266,8 @@
               </ul>
             </div>
           </div>
-          <p class="help">If a Pro action is blocked, you’ll be brought here. On Android you can get Pro or restore a purchase you already made.</p>
-          <label id="previewProLabel" class="preview-pro"><input type="checkbox" id="previewPro"> Preview Pro on this browser</label>
+          <p class="help">If a Pro action is blocked, you’ll be brought here. On Android, one purchase unlocks all the Pro features, and you can restore a purchase you already made.</p>
+          <p class="help" id="proWebNote"><strong>Pro is available in the Android app.</strong> On the web and the installed page every Pro feature stays locked, including the Rack Green, Amber Console, GNOME and KDE themes.</p>
         </div>
         <div id="supportCard" hidden>
           <h2 class="section-heading">Leave a tip</h2>
@@ -273,7 +284,7 @@
 
   <footer class="no-print">
     <p>Built for homelabbers, not for advertisers. Everything stays on this device.</p>
-    <p><a href="privacy.html">Privacy policy</a></p>
+    <p><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms</a></p>
     <p class="footer-tag">Homelab Notebook · Local-first lab docs</p>
     <input id="import-file" class="sr-only" type="file" accept="application/json,.json">
     <input id="restore-file" class="sr-only" type="file" accept="application/json,.json">
@@ -477,7 +488,7 @@
       <h2 id="import-power-title">Import from Homelab Power</h2>
       <p class="help">Paste a Homelab Power share link (<code>#s=</code> calculator, <code>#b=</code> planner, or a shared <code>#p=</code> interchange). Opening it is free as a read-only view or as a new lab on your first lab. Merging into a lab you already have is Pro.</p>
       <label>Share link
-        <textarea id="import-power-text" rows="4" placeholder="https://heemsec.github.io/homelab-power/#s=…"></textarea>
+        <textarea id="import-power-text" rows="4" placeholder="Paste a Homelab Power link here…"></textarea>
       </label>
       <div class="dialog-actions">
         <button type="button" class="quiet" id="import-power-cancel">Cancel</button>
@@ -602,5 +613,6 @@
   <script src="entitlement.js"></script>
   <script src="app-lock.js"></script>
   <script src="app.js"></script>
+  <script defer src="crash-reports.js"></script>
 </body>
 </html>

@@ -359,7 +359,7 @@ input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none}
 
 /* ==========================================================================
    1.3 visual refresh, "Night Rack". Visual layer only: no selectors or markup
-   that scripts depend on were renamed. Palette stays in the Homelab Power family.
+   that scripts depend on were renamed. Palette stays in the HomeLab Power family.
    ========================================================================== */
 :root{
   --bg:#0B1628;--surface-1:#0E1C31;--card:#12233A;--card-2:#163456;--line:#22405F;--line-strong:#2C4A6E;
@@ -1079,3 +1079,32 @@ footer .footer-tag{margin-top:14px;font-size:.875rem;font-weight:800;color:var(-
 @media print{body::before,.tab-heroes{display:none!important}}
 
 .crash-row{display:flex;align-items:center;gap:10px;min-height:3rem;font-weight:650;cursor:pointer}.crash-row input{width:1.25rem;height:1.25rem;margin:0;flex:none}
+footer .footer-note .nb{white-space:nowrap}
+footer .footer-note{max-width:46ch;margin-left:auto;margin-right:auto}
+
+/* Diagram zoom, pan and save (1.4.2) */
+.diagram-wrap{position:relative;overflow:hidden;touch-action:none;overscroll-behavior:contain;padding:0;height:clamp(320px,62vh,780px);min-height:280px;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.diagram-wrap.is-panning{cursor:grabbing}
+.diagram-wrap:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.diagram-wrap .diagram{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+.diagram-wrap .diagram>.empty{margin:26px;width:max-content;max-width:calc(100vw - 80px)}
+.diagram-node{cursor:pointer}
+.diagram-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.dz-spacer{flex:1 1 auto}
+.dz-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:48px;min-height:48px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
+.dz-btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.dz-btn:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.dz-btn:focus-visible,.dz-menu button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.dz-btn:disabled{opacity:.45;cursor:default}
+.dz-readout{display:inline-flex;align-items:center;justify-content:center;min-width:4.2ch;min-height:48px;padding:0 4px;color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
+.dz-save{position:relative}
+.dz-menu{position:absolute;right:0;top:calc(100% + 6px);z-index:30;min-width:220px;padding:6px;border-radius:14px;border:1px solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.dz-menu[hidden]{display:none}
+.dz-menu button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;min-height:48px;padding:6px 12px;border:0;border-radius:10px;background:transparent;color:var(--text);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.dz-menu button small{font-weight:500;font-size:.78rem;color:var(--muted)}
+.dz-menu button:hover{background:var(--block);color:var(--accent)}
+.dz-menu button:hover small{color:var(--muted)}
+@media(max-width:420px){.dz-btn.dz-fit span{display:none}.dz-btn.dz-fit{padding:0}}
+@media print{#view-diagram .diagram-tools{display:none!important}}
+header.home-banner .home-tag:empty{display:none}
+header.home-banner .home-tag{text-wrap:balance;white-space:normal}

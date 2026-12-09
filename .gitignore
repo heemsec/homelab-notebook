@@ -1,4 +1,4 @@
 node_modules/
 dist/
-
+# Crash-report destination (Sentry DSN). Build config only: never commit it. CI writes it from the SENTRY_DSN secret.
 sentry.config.json

@@ -8,19 +8,20 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Homelab Notebook">
+  <meta name="apple-mobile-web-app-title" content="HomeLab Notebook">
   <meta name="description" content="A lightweight notebook for your homelab: hosts, IPs, services, a printable cheat sheet, and a network diagram. Data stays in your browser.">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://heemsec.github.io/homelab-notebook/">
-  <meta property="og:title" content="Homelab Notebook">
+  <meta property="og:title" content="HomeLab Notebook">
   <meta property="og:description" content="Hosts, IPs, and services for a small lab. It stays in the browser, with no account.">
   <meta property="og:image" content="https://heemsec.github.io/homelab-notebook/icons/icon-512.png">
-  <title>Homelab Notebook</title>
+  <title>HomeLab Notebook</title>
   <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
   <script defer src="pwa.js"></script>
@@ -28,17 +29,17 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="topbar home-banner">
-    <a class="brand" href="#" aria-label="Homelab Notebook, top of the page">
+    <a class="brand" href="#" aria-label="HomeLab Notebook, top of the page">
       <span class="logo" aria-hidden="true">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" fill="none">
-          <g fill="currentColor">
-            <path fill-rule="evenodd" d="M30 22h48c3.3 0 6 2.7 6 6v52c0 3.3-2.7 6-6 6H30c-3.3 0-6-2.7-6-6V28c0-3.3 2.7-6 6-6zm4 8c-1.1 0-2 .9-2 2v48c0 1.1.9 2 2 2h3V30h-3zm11 8h28v5H45v-5zm0 14h28v5H45v-5zm0 14h18v5H45v-5z"/>
-          </g>
-        </svg>
+  <g fill="currentColor">
+    <path fill-rule="evenodd" d="M30.5 25L42.5 25L65.5 60.25L65.5 25L77.5 25L77.5 83L65.5 83L42.5 47.75L42.5 83L30.5 83ZM33.75 30.5h5.5v5.5h-5.5ZM33.75 72h5.5v5.5h-5.5ZM68.75 30.5h5.5v5.5h-5.5ZM68.75 72h5.5v5.5h-5.5Z"/>
+  </g>
+</svg>
       </span>
       <span class="home-lockup">
-        <span class="home-name">Homelab <b>Notebook</b></span>
-        <span class="home-tag">Keep the lab documented, not just in your head.</span>
+        <span class="home-name">HomeLab <b>Notebook</b></span>
+        <span class="home-tag" id="app-tagline"></span>
       </span>
     </a>
     <div class="banner-tools">
@@ -154,10 +155,27 @@
       <div class="section-head">
         <div>
           <h2>Network diagram</h2>
-          <p class="help">Built from parent–child links. Routers sit at the top, then hosts, then VMs and LXCs. Click a box to edit that host.</p>
+          <p class="help">Built from parent–child links. Routers sit at the top, then hosts, then VMs and LXCs. Click a box to edit that host. Drag to move, pinch or use the zoom buttons to zoom.</p>
         </div>
       </div>
-      <div id="diagram-wrap" class="diagram-wrap">
+      <div class="diagram-tools" role="toolbar" aria-label="Diagram zoom and save">
+        <button type="button" class="dz-btn" id="dz-out" aria-label="Zoom out" title="Zoom out (-)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
+        <output class="dz-readout" id="dz-readout" for="diagram-wrap" aria-label="Zoom level">100%</output>
+        <button type="button" class="dz-btn" id="dz-in" aria-label="Zoom in" title="Zoom in (+)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg></button>
+        <button type="button" class="dz-btn dz-fit" id="dz-fit" aria-label="Reset zoom and fit the whole diagram" title="Fit to screen (0)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Fit</span></button>
+        <span class="dz-spacer"></span>
+        <div class="dz-save">
+          <button type="button" class="dz-btn dz-save-btn" id="dz-save" aria-haspopup="menu" aria-expanded="false" aria-controls="dz-menu" aria-label="Save diagram as an image or PDF"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span>Save</span></button>
+          <div class="dz-menu" id="dz-menu" role="menu" aria-label="Save diagram as" hidden>
+            <button type="button" role="menuitem" data-save="png">PNG image<small>Sharp, best for sharing</small></button>
+            <button type="button" role="menuitem" data-save="jpeg">JPEG image<small>Smaller file</small></button>
+            <button type="button" role="menuitem" data-save="svg">SVG vector<small>Scales to any size</small></button>
+            <button type="button" role="menuitem" data-save="pdf">PDF document<small>One page, fits the diagram</small></button>
+          </div>
+        </div>
+      </div>
+      <div id="diagram-meta"></div>
+      <div id="diagram-wrap" class="diagram-wrap" tabindex="0" role="group" aria-label="Network diagram. Drag to move, pinch or hold Ctrl and scroll to zoom. Plus and minus zoom, 0 fits, arrow keys move.">
         <div id="diagram" class="diagram"></div>
       </div>
     </section>
@@ -187,7 +205,7 @@
       <div class="section-head">
         <div>
           <h2>Settings</h2>
-          <p class="help">Share, back up, and connect this lab to Homelab Power. Everything stays on this device.</p>
+          <p class="help">Share, back up, and connect this lab to HomeLab Power. Your data stays on this device.</p>
         </div>
       </div>
       <div class="settings-stack">
@@ -195,8 +213,8 @@
           <h3 id="settings-lab-title">This lab</h3>
           <div class="settings-actions">
             <button type="button" id="share-link" class="secondary"><span class="row-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></span><span class="row-label">Share link</span></button>
-            <button type="button" id="price-in-power" class="secondary"><span class="row-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="row-label">Price it in Homelab Power</span></button>
-            <button type="button" id="import-power" class="secondary"><span class="row-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><span class="row-label">Import from Homelab Power</span></button>
+            <button type="button" id="price-in-power" class="secondary"><span class="row-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span class="row-label">Price it in HomeLab Power</span></button>
+            <button type="button" id="import-power" class="secondary"><span class="row-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></span><span class="row-label">Import from HomeLab Power</span></button>
             <button type="button" id="open-starters" class="secondary"><span class="row-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span><span class="row-label">Starter templates</span></button>
           </div>
         </section>
@@ -222,7 +240,7 @@
             <label class="palette-option"><input type="radio" name="palette" value="gnome" data-label="GNOME" data-pro="true"><span class="palette-swatch" data-swatch="gnome" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">GNOME<small>Adwaita greys with GNOME blue</small></span><span class="palette-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pro</span></label>
             <label class="palette-option"><input type="radio" name="palette" value="kde" data-label="KDE" data-pro="true"><span class="palette-swatch" data-swatch="kde" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">KDE<small>Breeze greys with Plasma blue</small></span><span class="palette-lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Pro</span></label>
             <label class="palette-option"><input type="radio" name="palette" value="night-rack"><span class="palette-swatch" data-swatch="night-rack" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">Night Rack<small>Navy and cyan, refreshed</small></span></label>
-            <label class="palette-option"><input type="radio" name="palette" value="classic"><span class="palette-swatch" data-swatch="classic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">Classic<small>The original Homelab Notebook colors</small></span></label>
+            <label class="palette-option"><input type="radio" name="palette" value="classic"><span class="palette-swatch" data-swatch="classic" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="palette-name">Classic<small>The original HomeLab Notebook colors</small></span></label>
           </fieldset>
           <p class="help">Three themes are free, and four come with Pro. Light or dark follows the sun and moon button.</p>
         </section>
@@ -241,9 +259,10 @@
           <p class="help">Off by default. If you turn it on and the app crashes, it sends the error and app version to the developer, never your lab, names, addresses or notes. <a href="privacy.html#crash-reports">Details</a></p>
           <p class="help" id="crash-status" role="status"></p>
         </section>
-        <section class="card settings-card" aria-labelledby="settings-help-title">
-          <h3 id="settings-help-title">Help and contact</h3>
-          <p class="help">Questions, bugs or ideas? Email <a data-contact href="mailto:heems.sec@gmail.com">heems.sec@gmail.com</a>. <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms</a></p>
+        <section class="card settings-card" aria-labelledby="settings-about-title">
+          <h3 id="settings-about-title">About</h3>
+          <p class="help">Version <span id="about-version"></span></p>
+          <p class="help"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms</a></p>
         </section>
         <div id="proCard" class="pro-card">
           <h2 class="section-heading">Pro</h2>
@@ -253,7 +272,7 @@
               <ul>
                 <li>One lab, starters, and plain share links</li>
                 <li>Watts, UPS runtime, cost, and patch or expiry alerts</li>
-                <li>App lock, and sending a lab to Homelab Power</li>
+                <li>App lock, and sending a lab to HomeLab Power</li>
               </ul>
             </div>
             <div>
@@ -283,9 +302,7 @@
   <article id="print-shutdown" class="print-only cheat-sheet" hidden></article>
 
   <footer class="no-print">
-    <p>Built for homelabbers, not for advertisers. Everything stays on this device.</p>
-    <p><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms</a></p>
-    <p class="footer-tag">Homelab Notebook · Local-first lab docs</p>
+    <p class="footer-note">No ads. No tracking. Your data stays on this device.</p>
     <input id="import-file" class="sr-only" type="file" accept="application/json,.json">
     <input id="restore-file" class="sr-only" type="file" accept="application/json,.json">
   </footer>
@@ -485,10 +502,10 @@
 
   <dialog id="import-power-dialog" class="modal" aria-labelledby="import-power-title">
     <form id="import-power-form" method="dialog">
-      <h2 id="import-power-title">Import from Homelab Power</h2>
-      <p class="help">Paste a Homelab Power share link (<code>#s=</code> calculator, <code>#b=</code> planner, or a shared <code>#p=</code> interchange). Opening it is free as a read-only view or as a new lab on your first lab. Merging into a lab you already have is Pro.</p>
+      <h2 id="import-power-title">Import from HomeLab Power</h2>
+      <p class="help">Paste a HomeLab Power share link (<code>#s=</code> calculator, <code>#b=</code> planner, or a shared <code>#p=</code> interchange). Opening it is free as a read-only view or as a new lab on your first lab. Merging into a lab you already have is Pro.</p>
       <label>Share link
-        <textarea id="import-power-text" rows="4" placeholder="Paste a Homelab Power link here…"></textarea>
+        <textarea id="import-power-text" rows="4" placeholder="Paste a HomeLab Power link here…"></textarea>
       </label>
       <div class="dialog-actions">
         <button type="button" class="quiet" id="import-power-cancel">Cancel</button>
@@ -596,7 +613,7 @@
 
   <div id="app-lock-gate" class="lock-gate" hidden>
     <form id="lock-form" autocomplete="off">
-      <h2 id="lock-gate-title">Unlock Homelab Notebook</h2>
+      <h2 id="lock-gate-title">Unlock HomeLab Notebook</h2>
       <p class="help">This notebook is locked on this device.</p>
       <button type="button" id="lock-biometric" class="secondary" hidden>Use biometric unlock</button>
       <label>PIN
@@ -613,6 +630,9 @@
   <script src="entitlement.js"></script>
   <script src="app-lock.js"></script>
   <script src="app.js"></script>
+  <script src="brand.js"></script>
   <script defer src="crash-reports.js"></script>
+  <script defer src="diagram-view.js"></script>
+  <script defer src="diagram-export.js"></script>
 </body>
 </html>

@@ -496,7 +496,7 @@
     if (raw.length > MAX_HASH) throw new Error("That link is too long.");
     const json = textFromBytes(fromB64url(raw));
     const data = JSON.parse(json);
-    if (!data || data.version !== 1 || !Array.isArray(data.devices)) throw new Error("This link is not a Homelab Power calculator share.");
+    if (!data || data.version !== 1 || !Array.isArray(data.devices)) throw new Error("This link is not a HomeLab Power calculator share.");
     if (data.devices.length > MAX_DEVICES) throw new Error("That link has too many devices.");
     return data;
   }
@@ -563,7 +563,7 @@
 
   function hostsFromInterop(payload, parts) {
     if (!payload || (payload.v !== 1 && payload.v !== 2) || !Array.isArray(payload.devices)) {
-      throw new Error("This is not a Homelab Power interchange file.");
+      throw new Error("This is not a HomeLab Power interchange file.");
     }
     if (payload.devices.length > MAX_DEVICES) throw new Error("That link has too many devices.");
     const hosts = [];
@@ -618,7 +618,7 @@
   }
 
   function hostsFromPowerState(state) {
-    if (!state || !Array.isArray(state.devices)) throw new Error("This link is not a Homelab Power calculator share.");
+    if (!state || !Array.isArray(state.devices)) throw new Error("This link is not a HomeLab Power calculator share.");
     const hosts = state.devices.slice(0, MAX_DEVICES).map((d) => ({
       id: uid(),
       powerId: String(d.id || ""),
@@ -642,7 +642,7 @@
     }));
     return {
       version: 1,
-      name: "Imported from Homelab Power",
+      name: "Imported from HomeLab Power",
       updatedAt: new Date().toISOString(),
       voltageMode: state.voltageMode,
       voltage: state.voltage,
@@ -663,7 +663,7 @@
   }
 
   function hostsFromPowerBuild(build, parts) {
-    if (!build || !Array.isArray(build.items)) throw new Error("This link is not a Homelab Power planner share.");
+    if (!build || !Array.isArray(build.items)) throw new Error("This link is not a HomeLab Power planner share.");
     const hosts = [];
     build.items.slice(0, MAX_DEVICES).forEach((item) => {
       const part = partById(parts, item.partId);
@@ -716,7 +716,7 @@
     raw = raw.replace(/^#/, "");
     if (raw.startsWith("b=")) raw = raw.slice(2);
     const data = await decodeToken(raw, "");
-    if (!data || data.v !== 1 || !Array.isArray(data.i)) throw new Error("This link is not a Homelab Power planner share.");
+    if (!data || data.v !== 1 || !Array.isArray(data.i)) throw new Error("This link is not a HomeLab Power planner share.");
     const items = data.i.map((row) => {
       if (!Array.isArray(row)) throw new Error("A part in that link is unreadable.");
       return {
@@ -766,7 +766,7 @@
 
   async function parseIncomingLink(text, parts) {
     const kind = hashKind(text);
-    if (!kind) throw new Error("Paste a Homelab Notebook or Homelab Power share link.");
+    if (!kind) throw new Error("Paste a HomeLab Notebook or HomeLab Power share link.");
     if (kind === "encrypted") {
       const envelope = await decodeEncryptedEnvelope(text);
       return { kind, source: "homelab-notebook", envelope, mode: "passphrase" };
@@ -879,7 +879,7 @@
 
   function readBackup(data) {
     if (!data || data.app !== "homelab-notebook" || typeof data !== "object") {
-      throw new Error("This file isn't a Homelab Notebook backup.");
+      throw new Error("This file isn't a HomeLab Notebook backup.");
     }
     if (data.version !== 1) {
       throw new Error(Number(data.version) > 1

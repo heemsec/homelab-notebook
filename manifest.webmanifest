@@ -1,7 +1,7 @@
 {
   "id": "/homelab-notebook/",
-  "name": "Homelab Notebook",
-  "short_name": "Homelab Notebook",
+  "name": "HomeLab Notebook",
+  "short_name": "HomeLab Notebook",
   "description": "Hosts, IPs, and services for a small lab. Offline, and it stays in the browser.",
   "start_url": "/homelab-notebook/",
   "scope": "/homelab-notebook/",

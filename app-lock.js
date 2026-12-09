@@ -48,10 +48,10 @@
     const api = biometricApi();
     if (!api) throw new Error("Biometric unlock isn’t available on this device.");
     await api.verify({
-      reason: reason || "Unlock Homelab Notebook",
-      title: "Unlock Homelab Notebook",
+      reason: reason || "Unlock HomeLab Notebook",
+      title: "Unlock HomeLab Notebook",
       subtitle: "Confirm it’s you",
-      description: reason || "Unlock Homelab Notebook"
+      description: reason || "Unlock HomeLab Notebook"
     });
     return true;
   }

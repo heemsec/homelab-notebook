@@ -6,29 +6,30 @@
   <meta name="theme-color" content="#0B1628">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="Homelab Notebook">
-  <meta name="description" content="Privacy policy for Homelab Notebook. No account, no analytics, and no server. Your lab stays in the browser.">
+  <meta name="apple-mobile-web-app-title" content="HomeLab Notebook">
+  <meta name="description" content="Privacy policy for HomeLab Notebook. No account, no analytics, and no server. Your lab stays in the browser.">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
-  <title>Privacy policy for Homelab Notebook</title>
+  <title>Privacy policy for HomeLab Notebook</title>
   <script src="theme.js"></script>
   <link rel="stylesheet" href="styles.css">
   <script defer src="pwa.js"></script>
 </head>
 <body>
   <header class="topbar home-banner">
-    <a class="brand" href="index.html" aria-label="Back to Homelab Notebook">
+    <a class="brand" href="index.html" aria-label="Back to HomeLab Notebook">
       <span class="logo" aria-hidden="true">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108" fill="none">
-          <g fill="currentColor">
-            <path fill-rule="evenodd" d="M30 22h48c3.3 0 6 2.7 6 6v52c0 3.3-2.7 6-6 6H30c-3.3 0-6-2.7-6-6V28c0-3.3 2.7-6 6-6zm4 8c-1.1 0-2 .9-2 2v48c0 1.1.9 2 2 2h3V30h-3zm11 8h28v5H45v-5zm0 14h28v5H45v-5zm0 14h18v5H45v-5z"/>
-          </g>
-        </svg>
+  <g fill="currentColor">
+    <path fill-rule="evenodd" d="M30.5 25L42.5 25L65.5 60.25L65.5 25L77.5 25L77.5 83L65.5 83L42.5 47.75L42.5 83L30.5 83ZM33.75 30.5h5.5v5.5h-5.5ZM33.75 72h5.5v5.5h-5.5ZM68.75 30.5h5.5v5.5h-5.5ZM68.75 72h5.5v5.5h-5.5Z"/>
+  </g>
+</svg>
       </span>
       <span class="home-lockup">
-        <span class="home-name">Homelab <b>Notebook</b></span>
+        <span class="home-name">HomeLab <b>Notebook</b></span>
         <span class="home-tag">Privacy policy</span>
       </span>
     </a>
@@ -37,9 +38,9 @@
   <main style="padding:32px;max-width:72ch">
     <p class="eyebrow">PRIVACY</p>
     <h2>Privacy policy</h2>
-    <p class="help" style="margin:12px 0 20px">Effective December 8, 2026 (updated for on-device purchase checks and optional crash reports). This covers the website and the Homelab Notebook Android app.</p>
+    <p class="help" style="margin:12px 0 20px">Effective December 8, 2026 (updated for on-device purchase checks and optional crash reports). This covers the website and the HomeLab Notebook Android app.</p>
     <h2>No account, and no server for your lab</h2>
-    <p>There's no sign-in. No analytics, no ads, and no tracking either. Homelab Notebook doesn't keep a backend for your lab. It's a page in your browser (or the same page packaged as an app), and it doesn't upload your hosts, IPs, or notes. The one optional exception is crash reports, which are off unless you turn them on (see "Crash reports" below).</p>
+    <p>There's no sign-in. No analytics, no ads, and no tracking either. HomeLab Notebook doesn't keep a backend for your lab. It's a page in your browser (or the same page packaged as an app), and it doesn't upload your hosts, IPs, or notes. The one optional exception is crash reports, which are off unless you turn them on (see "Crash reports" below).</p>
     <h2>What stays on this device</h2>
     <p>Labs, hosts, services, checklists, the theme, and the app lock setting sit in local storage on this device. Clear the site data or uninstall the app and they're gone. Android cloud backup is turned off for the app, so that data isn't copied to your Google account behind your back.</p>
     <p>Export JSON, YAML, or CSV writes a file on your device. Backup and import read a file you choose. Nothing in those files is sent to this site. An encrypted backup is locked with a passphrase you pick; it never leaves your device unless you send the file yourself.</p>
@@ -47,7 +48,7 @@
     <h2>App lock</h2>
     <p>If you set a PIN, only a salted hash of it is stored, on this device. On Android you can also unlock with your fingerprint or face. Android checks that itself; the app only hears back whether it worked and never sees your biometric data.</p>
     <h2>Share links aren't private</h2>
-    <p>Share link and Send to Homelab Power put the lab in the URL hash. Anyone with a plain link can read the names, IPs, and notes inside it. An encrypted link needs the passphrase you set. The hash isn't sent to this site as an upload, but it does stay in the address bar and in your browser history. Only share a link if you're fine with what's in it.</p>
+    <p>Share link and Send to HomeLab Power put the lab in the URL hash. Anyone with a plain link can read the names, IPs, and notes inside it. An encrypted link needs the passphrase you set. The hash isn't sent to this site as an upload, but it does stay in the address bar and in your browser history. Only share a link if you're fine with what's in it.</p>
     <h2>Android, Pro, and tips</h2>
     <p>The Android app can offer an optional one-time Pro unlock (which includes the Rack Green, Amber Console, GNOME and KDE color themes) and three optional tips through Google Play Billing. A tip doesn't unlock anything. Google handles the payment, and the app never sees your card details. Purchases sit on your Google account, under Google's privacy policy. You don't need to buy anything to keep a lab documented.</p>
     <p>Pro is checked on your device, not by a server of ours. When Google Play reports a purchase, the app checks Google's digital signature on it using Google's public key, acknowledges the purchase with Google Play, and asks Google Play again each time the app opens or comes back to the front. If a purchase is refunded or revoked, Pro locks again. Your purchase details go only to Google Play and stay under Google's privacy policy. We don't receive them, and nothing about a purchase is sent anywhere else.</p>
@@ -64,5 +65,8 @@
     <p>If something here is unclear, email <a data-contact href="mailto:heems.sec@gmail.com">heems.sec@gmail.com</a>. See also the <a href="terms.html">terms</a>.</p>
     <p><a href="index.html">Back to the notebook</a></p>
   </main>
+  <footer class="no-print">
+    <p class="footer-note">No ads. No tracking. Your data stays on this device.</p>
+  </footer>
 </body>
 </html>

@@ -201,7 +201,7 @@
 
   async function decryptPayload(envelope, passphrase) {
     if (!envelope || envelope.v !== 1 || envelope.alg !== "PBKDF2-SHA256-AES-GCM") {
-      throw new Error("This isn’t an encrypted Homelab Notebook file.");
+      throw new Error("This isn’t an encrypted HomeLab Notebook file.");
     }
     const iter = Number(envelope.iter);
     if (!Number.isFinite(iter) || iter < 310000) throw new Error("That file uses too few key-stretching rounds.");

@@ -79,6 +79,9 @@ assert.equal(opened.hosts[0].name, "pve1");
 // --- #p= interchange ---
 const payload = Core.toInterop(sample, "Interop sample", "homelab-notebook");
 assert.equal(payload.v, 1);
+assert.equal(Core.EMIT_INTEROP_V2, false);
+assert.ok(payload.devices.every((d) => d.id));
+assert.ok("updatedAt" in payload);
 assert.equal(payload.source, "homelab-notebook");
 const pToken = await Core.encodeInterop(payload);
 assert.match(pToken, /^p=[jz]\./);
@@ -92,13 +95,30 @@ const state = Core.toPowerState(sample);
 assert.equal(state.version, 1);
 assert.ok(state.devices.every((d) => d.name !== "haos"), "guest VMs must not be sent as wall-power devices");
 assert.equal(state.devices.length, 2);
+const noHoursLab = {
+  version: 1,
+  hosts: [
+    { id: "sw", name: "core-sw", type: "switch", idleWatts: 10, loadWatts: 15 },
+    { id: "cam", name: "cam-porch", type: "other", idleWatts: 4, loadWatts: 6, hours: 24 },
+    { id: "off", name: "lab-light", type: "other", idleWatts: 8, loadWatts: 8, hours: 0 }
+  ]
+};
+const priced = Core.toPowerState(noHoursLab);
+const byName = Object.fromEntries(priced.devices.map((d) => [d.name, d]));
+assert.equal(byName["core-sw"].hours, 24, "missing hours must default to 24 in the Power handoff");
+assert.equal(byName["cam-porch"].hours, 24);
+assert.equal(byName["lab-light"].hours, 0, "an explicit 0 should stay 0");
 const sToken = Core.encodePowerSShare(state);
 assert.match(sToken, /^s=/);
 
-const PowerMath = require("/workspace/homelab-power-calculator/math.js");
-const RegionRates = require("/workspace/homelab-power-calculator/regions.js");
-const powerApp = fs.readFileSync("/workspace/homelab-power-calculator/app.js", "utf8");
-const start = powerApp.indexOf("function normalize(raw){");
+// HomeLab Power source used for the share-link parity checks. CI checks it out next to this repo.
+const POWER_SRC = process.env.POWER_SRC || "/workspace/homelab-power-calculator";
+const PowerMath = require(path.join(POWER_SRC, "math.js"));
+const RegionRates = require(path.join(POWER_SRC, "regions.js"));
+const powerApp = fs.readFileSync(path.join(POWER_SRC, "app.js"), "utf8");
+const normAt = powerApp.indexOf("function normalize(raw){");
+const upsAt = powerApp.indexOf("function cleanStateUps(");
+const start = upsAt >= 0 && upsAt < normAt ? upsAt : normAt;
 const end = powerApp.indexOf("let state,loadMessage='',stateOrigin='demo';");
 assert.ok(start >= 0 && end > start);
 const sandbox = {
@@ -175,7 +195,7 @@ const backup = Core.makeBackup(book);
 assert.equal(backup.app, "homelab-notebook");
 assert.equal(backup.version, 1);
 assert.doesNotThrow(() => Core.readBackup(backup));
-assert.throws(() => Core.readBackup({ app: "nope", version: 1 }), /isn't a Homelab Notebook backup/);
+assert.throws(() => Core.readBackup({ app: "nope", version: 1 }), /isn't a HomeLab Notebook backup/);
 
 // starters are generic
 for (const t of Core.starterTemplates()) {
@@ -199,7 +219,7 @@ E.setStore({ pro: false });
 assert.equal(E.hasPro(), false);
 
 // billing product ids are namespaced
-assert.equal(Billing.PRO, "homelabnotebook_pro_unlock");
+assert.equal(Billing.PRO, "pro_themes");
 assert.deepEqual(Billing.TIPS, [
   "homelabnotebook_tip_small",
   "homelabnotebook_tip_medium",
@@ -208,9 +228,17 @@ assert.deepEqual(Billing.TIPS, [
 const view = Billing.view({
   status: "ready",
   pro: false,
-  prices: { homelabnotebook_pro_unlock: "$2.99", homelabnotebook_tip_small: "$0.99" }
+  prices: { pro_themes: "$2.99", homelabnotebook_tip_small: "$0.99" }
 });
 assert.match(view.proLabel, /Get Pro/);
+// no license key in this build: purchases are off, Pro stays locked, buying is disabled
+const off = Billing.view({ status: "ready", pro: false, proEnabled: false, prices: { pro_themes: "$2.99" } });
+assert.match(off.status, /aren’t turned on/);
+assert.equal(off.proDisabled, true);
+assert.equal(off.pro, false);
+assert.equal(Billing.view({ status: "ready", pro: false, proEnabled: true, prices: { pro_themes: "$2.99" } }).proDisabled, false);
+// a restored purchase unlocks Pro (all of it, one flag)
+assert.equal(Billing.view({ status: "ready", pro: true, prices: {} }).pro, true);
 assert.equal(view.tips[0].price, "$0.99");
 
 console.log("feature tests passed");

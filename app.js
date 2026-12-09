@@ -855,7 +855,7 @@
         if (host.backupLocation) meta.push(`<span><span class="k">Backup</span>${escapeHtml(host.backupLocation)}</span>`);
         if (host.credentialsLocation) meta.push(`<span><span class="k">Credentials</span>${escapeHtml(host.credentialsLocation)}</span>`);
         if (host.os) meta.push(`<span><span class="k">OS</span>${escapeHtml(host.os + (host.osVersion ? " " + host.osVersion : ""))}</span>`);
-        if (host.powerLinked) meta.push(`<span><span class="k">Power</span>Linked to Homelab Power</span>`);
+        if (host.powerLinked) meta.push(`<span><span class="k">Power</span>Linked to HomeLab Power</span>`);
         const svcHtml = services
           .map((s) => {
             const open = s.url ? `<button type="button" class="quiet" data-act="open-url" data-url="${encodeURIComponent(s.url)}">Open</button>` : "";
@@ -972,7 +972,10 @@
   function renderDiagram() {
     const mount = $("#diagram");
     if (!state.hosts.length) {
+      const meta0 = $("#diagram-meta");
+      if (meta0) meta0.innerHTML = "";
       mount.innerHTML = `<p class="empty" style="box-shadow:none"><strong class="empty-title">Nothing to draw yet</strong><span class="empty-line">Add a host to see a diagram.</span></p>`;
+      if (window.HomelabDiagram) window.HomelabDiagram.refresh();
       return;
     }
     const PAD = 16;
@@ -1032,7 +1035,10 @@
     const issueBar = vlanIssues.length ? `<p class="help diagram-flags">${vlanIssues.map((i) => escapeHtml(i.message)).join(" · ")}</p>` : "";
     const firstRoot = orderedRoots && orderedRoots[0] ? positions.get(orderedRoots[0].id) : null;
     mount.dataset.rootX = firstRoot ? String(Math.round(firstRoot.x + PAD + BOX_W / 2)) : "";
-    mount.innerHTML = `${vlanBar}${issueBar}<svg viewBox="0 0 ${vbW} ${vbH}" width="${vbW}" height="${vbH}" role="img" aria-label="Homelab network diagram grouped with VLAN labels">${edges.join("")}${nodes}</svg>`;
+    const meta = $("#diagram-meta");
+    if (meta) meta.innerHTML = `${vlanBar}${issueBar}`;
+    mount.innerHTML = `<svg viewBox="0 0 ${vbW} ${vbH}" width="${vbW}" height="${vbH}" role="img" aria-label="Homelab network diagram grouped with VLAN labels">${edges.join("")}${nodes}</svg>`;
+    if (window.HomelabDiagram) window.HomelabDiagram.refresh();
   }
 
   function renderSheet() {
@@ -1177,17 +1183,9 @@
     if (tab === "diagram") centerDiagram();
   }
 
-  // On narrow screens the tree is wider than the view; start with the top of the tree in sight.
+  // Zoom, pan and fit live in diagram-view.js. Fit shows the whole tree when the tab opens.
   function centerDiagram() {
-    const wrap = $("#diagram-wrap");
-    const mount = $("#diagram");
-    if (!wrap || !mount || wrap.scrollLeft > 0) return;
-    const rootX = Number(mount.dataset.rootX || 0);
-    const svg = mount.querySelector("svg");
-    if (!rootX || !svg || wrap.scrollWidth <= wrap.clientWidth) return;
-    const svgLeft = svg.getBoundingClientRect().left - wrap.getBoundingClientRect().left + wrap.scrollLeft;
-    if (svgLeft + rootX < wrap.clientWidth - 120) return;
-    wrap.scrollLeft = Math.max(0, svgLeft + rootX - wrap.clientWidth / 2);
+    if (window.HomelabDiagram) window.HomelabDiagram.show();
   }
 
   function download(filename, text, mime) {
@@ -1377,7 +1375,7 @@
   // "Delete all my data": every lab, setting, the app lock and the offline copy. Nothing leaves the device.
   async function deleteAllData() {
     if (guardWrite()) return;
-    if (!confirm("Delete ALL Homelab Notebook data from this device? This erases every lab, your settings, the app lock and the offline copy. It cannot be undone, unless you already exported a file.")) return;
+    if (!confirm("Delete ALL HomeLab Notebook data from this device? This erases every lab, your settings, the app lock and the offline copy. It cannot be undone, unless you already exported a file.")) return;
     if (!confirm("Last check: really delete everything and start fresh?")) return;
     try {
       Object.keys(localStorage).filter((k) => k.indexOf("homelab-notebook") === 0).forEach((k) => localStorage.removeItem(k));
@@ -1484,7 +1482,7 @@
   function incomingSummary(incoming) {
     const lab = incoming.lab;
     const n = (lab.hosts || []).length;
-    const src = incoming.source === "homelab-power" ? "Homelab Power" : "Homelab Notebook";
+    const src = incoming.source === "homelab-power" ? "HomeLab Power" : "HomeLab Notebook";
     return `${src} sent ${n} host${n === 1 ? "" : "s"}${lab.name ? " (“" + lab.name + "”)" : ""}. You can view it read-only for free. Saving it as a new lab is free if this is still your first lab. Merging into a lab you already have, or re-syncing linked hosts, is Pro.`;
   }
 
@@ -1572,7 +1570,7 @@
       if (!Sec) throw new Error("Encrypted links need the security helper.");
       const pass = await promptPassphrase({
         title: "Encrypted link",
-        blurb: "Enter the passphrase for this Homelab Notebook link."
+        blurb: "Enter the passphrase for this HomeLab Notebook link."
       });
       if (!pass) return;
       const opened = await Sec.decryptPayload(incoming.envelope, pass);
@@ -1608,7 +1606,7 @@
     if (!Core) return;
     const lab = currentLab();
     const alreadySent = !!(lab.powerSyncedAt || (lab.powerSyncSnapshot && lab.powerSyncSnapshot.length));
-    if (alreadySent && needPro("Updating a previously sent lab in Homelab Power")) return;
+    if (alreadySent && needPro("Updating a previously sent lab in HomeLab Power")) return;
     const stateOut = Core.toPowerState(lab);
     if (!stateOut.devices.length) {
       toast("Add idle/load watts on a host first, or pick a type with a suggestion.");
@@ -1616,7 +1614,7 @@
     }
     await openExternal(POWER_URL + "#" + Core.encodePowerSShare(stateOut));
     markPowerSynced();
-    toast("Opened in Homelab Power");
+    toast("Opened in HomeLab Power");
   }
 
   function openCircuit() {
@@ -1665,7 +1663,7 @@
     }
     el.hidden = false;
     el.className = "banner warn";
-    el.innerHTML = `<span>${diff.total} device${diff.total === 1 ? "" : "s"} changed, update Power?</span> <button type="button" class="secondary" id="update-power">Update Homelab Power</button>`;
+    el.innerHTML = `<span>${diff.total} device${diff.total === 1 ? "" : "s"} changed, update Power?</span> <button type="button" class="secondary" id="update-power">Update HomeLab Power</button>`;
   }
 
   function renderSecurity() {
@@ -1827,7 +1825,7 @@
       </article>
       <article class="sec-card">
         <h3>Upgrade planner</h3>
-        <p class="help">Add replacement watts and a price on a host to see payback months. Sending the scenario to Homelab Power is free.</p>
+        <p class="help">Add replacement watts and a price on a host to see payback months. Sending the scenario to HomeLab Power is free.</p>
         <ul class="sec-list">${upgradeRows || "<li>Add a wall-power host first.</li>"}</ul>
       </article>
       <article class="sec-card">
@@ -1911,7 +1909,7 @@
     });
     const token = await Core.encodeInterop(payload);
     await openExternal(POWER_URL + "#" + token);
-    toast("Opened the replacement scenario in Homelab Power");
+    toast("Opened the replacement scenario in HomeLab Power");
   }
 
   function promptPassphrase(opts) {
@@ -1953,7 +1951,7 @@
     if (bioBtn) bioBtn.hidden = !canBio;
     if (autoBiometric && canBio) {
       try {
-        await Lock.verifyBiometric("Unlock Homelab Notebook");
+        await Lock.verifyBiometric("Unlock HomeLab Notebook");
         lockUnlocked = true;
         if (gate) gate.hidden = true;
         return;
@@ -2187,7 +2185,7 @@
     $("#share-link").addEventListener("click", () => shareCurrent().catch((err) => alert(err.message || "Could not build a share link.")));
     $("#share-close").addEventListener("click", () => $("#share-dialog").close());
     $("#share-copy").addEventListener("click", () => copyText($("#share-url").value));
-    $("#price-in-power").addEventListener("click", () => priceInPower().catch((err) => alert(err.message || "Could not open Homelab Power.")));
+    $("#price-in-power").addEventListener("click", () => priceInPower().catch((err) => alert(err.message || "Could not open HomeLab Power.")));
     $("#import-power").addEventListener("click", () => {
       $("#import-power-text").value = "";
       $("#import-power-dialog").showModal();
@@ -2370,7 +2368,7 @@
     const bioBtn = $("#lock-biometric");
     if (bioBtn) bioBtn.addEventListener("click", async () => {
       try {
-        await Lock.verifyBiometric("Unlock Homelab Notebook");
+        await Lock.verifyBiometric("Unlock HomeLab Notebook");
         lockUnlocked = true;
         $("#app-lock-gate").hidden = true;
       } catch {
@@ -2393,7 +2391,7 @@
         if (act === "open-lock") openLockSettings();
         if (act === "send-upgrade") {
           const host = byId(state.hosts, btn.dataset.id);
-          sendUpgradeScenario(host).catch((err) => alert(err.message || "Could not open Homelab Power."));
+          sendUpgradeScenario(host).catch((err) => alert(err.message || "Could not open HomeLab Power."));
         }
         if (act === "del-vlan") {
           if (guardWrite()) return;
@@ -2455,7 +2453,7 @@
       syncBanner.addEventListener("click", (e) => {
         const btn = e.target.closest("#update-power");
         if (!btn) return;
-        priceInPower().catch((err) => alert(err.message || "Could not open Homelab Power."));
+        priceInPower().catch((err) => alert(err.message || "Could not open HomeLab Power."));
       });
     }
 

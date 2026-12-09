@@ -1,4 +1,4 @@
-# Google Play Billing (Homelab Notebook)
+# Google Play Billing (HomeLab Notebook)
 
 Nothing in this repo charges a card. The web build never loads the purchase UI. The Android app does, through the PlayBilling Capacitor plugin.
 
@@ -32,17 +32,17 @@ Prices on the buttons are the localized strings Play returns. The app does not i
 
 ## What Pro unlocks in this app
 
-Free: one lab, inventory, diagram, cheat sheet, share links, starter templates, the uptime checklist, copy IP/MAC, open a service URL, watts fields, watts suggestions, lab totals, the 80% breaker check, and **Price it in Homelab Power** (one-way send is free).
+Free: one lab, inventory, diagram, cheat sheet, share links, starter templates, the uptime checklist, copy IP/MAC, open a service URL, watts fields, watts suggestions, lab totals, the 80% breaker check, and **Price it in HomeLab Power** (one-way send is free).
 
 Opening a received Power or Notebook link as a read-only view, or loading it as a new lab on the first lab slot, is free.
 
 Pro: more than one lab, a full backup/restore file, CSV export, merging a received link into an existing lab, and re-sync of previously linked hosts.
 
-Pro in Notebook does not require Pro in Homelab Power, and the other way around. Each app gates only its own import and re-sync. See INTEROP.md.
+Pro in Notebook does not require Pro in HomeLab Power, and the other way around. Each app gates only its own import and re-sync. See INTEROP.md.
 
 ## Play Console
 
-Create and activate these one-time products on the Homelab Notebook application (`io.github.heemsec.homelabnotebook`):
+Create and activate these one-time products on the HomeLab Notebook application (`io.github.heemsec.homelabnotebook`):
 
 - `pro_themes` (non-consumable; price chosen by Nick)
 - `homelabnotebook_tip_small` (consumable)
@@ -61,4 +61,4 @@ Play Console > your app > Monetize > Monetization setup > **Licensing** > "Base6
 
 If none is set the build uses the placeholder `PLAY_LICENSE_KEY_NOT_SET` and prints a warning. Tip prices and Pro purchasing both need the key. The key is public, but keep it out of the repo anyway so each build says where it came from.
 
-The plugin payload matches Homelab Power (`getState`, `restore`, `purchase`, `billingUpdate`, `pendingTips`). Grant Pro only for a `PURCHASED` `pro_themes`, then acknowledge it. Never grant Pro for a tip. Never consume Pro. Consume a verified tip so it can be bought again.
+The plugin payload matches HomeLab Power (`getState`, `restore`, `purchase`, `billingUpdate`, `pendingTips`). Grant Pro only for a `PURCHASED` `pro_themes`, then acknowledge it. Never grant Pro for a tip. Never consume Pro. Consume a verified tip so it can be bought again.

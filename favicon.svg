@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
-  <rect width="40" height="40" rx="11" fill="#0B1628"/>
-  <rect x="8" y="8" width="24" height="24" rx="4" fill="#FFFFFF"/>
-  <path fill="#0B1628" d="M11 11h4v18h-4a2 2 0 0 1-2-2V13a2 2 0 0 1 2-2zm8 4h10v2.2H19V15zm0 6h10v2.2H19V21zm0 6h7v2.2h-7V27z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108"><defs><radialGradient id="tile" cx="36%" cy="28%" r="78%"><stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#7EC8F2"/></radialGradient></defs><rect width="108" height="108" rx="29.7" fill="url(#tile)"/><g transform="translate(54 54) scale(1.0) translate(-54 -54)"><path fill="#0B1628" fill-rule="evenodd" d="M30.5 25L42.5 25L65.5 60.25L65.5 25L77.5 25L77.5 83L65.5 83L42.5 47.75L42.5 83L30.5 83ZM33.75 30.5h5.5v5.5h-5.5ZM33.75 72h5.5v5.5h-5.5ZM68.75 30.5h5.5v5.5h-5.5ZM68.75 72h5.5v5.5h-5.5Z"/></g></svg>

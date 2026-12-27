@@ -135,9 +135,10 @@
           <span class="sr-only">Type</span>
           <select name="type" id="quick-type"></select>
         </label>
-        <label><span class="sr-only">IP address</span><input name="ip" placeholder="IP address" inputmode="decimal" autocomplete="off"></label>
+        <label><span class="sr-only">IP address</span><input name="ip" placeholder="IP address" autocomplete="off" aria-describedby="quick-ip-error"></label>
         <label><span class="sr-only">Parent host</span><select name="parentId" id="quick-parent"></select></label>
         <button type="submit" class="secondary">Add</button>
+        <p class="field-error" id="quick-ip-error" role="alert" hidden></p>
       </form>
       <p id="empty-state" class="empty" hidden>
         <strong class="empty-title">No hosts yet</strong>
@@ -184,7 +185,7 @@
       <div class="section-head no-print">
         <div>
           <h2>Cheat sheet</h2>
-          <p class="help">A printable one-pager of every host, IP, and service. Data never leaves this browser.</p>
+          <p class="help">A printable one-pager of every host, IP, and service. Data never leaves this device.</p>
         </div>
         <button type="button" id="print-sheet" class="primary">Print</button>
       </div>
@@ -263,6 +264,10 @@
           <h3 id="settings-about-title">About</h3>
           <p class="help">Version <span id="about-version"></span></p>
           <p class="help"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms</a></p>
+          <div class="about-actions">
+            <button type="button" class="secondary" id="replayWalkthrough">Show the walkthrough again</button>
+            <a class="about-link" id="rateApp" href="https://play.google.com/store/apps/details?id=io.github.heemsec.homelabnotebook" target="_blank" rel="noopener">Rate HomeLab Notebook<span class="sr-only"> on Google Play (opens in a new window)</span></a>
+          </div>
         </section>
         <div id="proCard" class="pro-card">
           <h2 class="section-heading">Pro</h2>
@@ -341,7 +346,8 @@
           <select name="type" id="host-type" required></select>
         </label>
         <label>IP address
-          <input name="ip" placeholder="192.168.1.10" autocomplete="off">
+          <input name="ip" placeholder="192.168.1.10" autocomplete="off" aria-describedby="host-ip-error">
+          <span class="field-error" id="host-ip-error" role="alert" hidden></span>
         </label>
         <label>MAC <span class="optional">optional</span>
           <input name="mac" placeholder="bc:24:11:aa:bb:cc" autocomplete="off">
@@ -634,5 +640,6 @@
   <script defer src="crash-reports.js"></script>
   <script defer src="diagram-view.js"></script>
   <script defer src="diagram-export.js"></script>
+  <script defer src="walkthrough.js"></script>
 </body>
 </html>

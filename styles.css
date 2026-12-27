@@ -1108,3 +1108,15 @@ footer .footer-note{max-width:46ch;margin-left:auto;margin-right:auto}
 @media print{#view-diagram .diagram-tools{display:none!important}}
 header.home-banner .home-tag:empty{display:none}
 header.home-banner .home-tag{text-wrap:balance;white-space:normal}
+
+/* 1.4.3: IP address / hostname validation message on the host forms */
+.field-error{color:var(--danger);font-size:13px;line-height:1.4;margin:4px 0 0;display:block}
+.field-error[hidden]{display:none!important}
+#quick-ip-error{grid-column:1/-1;margin:-2px 0 0}
+input[aria-invalid="true"]{border-color:var(--danger)!important}
+/* Inside the Android app the web-only Pro note never shows, even before app.js runs */
+html.native-app #proWebNote{display:none!important}
+/* Settings > About: Show the walkthrough again and Rate HomeLab Notebook (same layout as HomeLab Power 1.6.2). */
+.about-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;padding-bottom:8px}
+.about-actions button,.about-actions a.about-link{flex:1 1 100%;min-height:48px;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:8px 14px;border:1px solid var(--secondary-line);border-radius:0.75rem;background:var(--secondary-bg);color:var(--secondary-ink);font-weight:650;font-size:inherit;text-decoration:none;box-sizing:border-box;cursor:pointer}
+.about-actions a.about-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}

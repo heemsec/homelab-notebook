@@ -2,7 +2,7 @@
 (function (win, doc) {
   "use strict";
   win.APP_TAGLINE = "Document your homelab in one place.";
-  win.HOMELAB_NOTEBOOK_VERSION = "1.4.2";
+  win.HOMELAB_NOTEBOOK_VERSION = "1.4.3";
   function fill() {
     const tag = doc.getElementById("app-tagline");
     if (tag) tag.textContent = win.APP_TAGLINE || "";

@@ -1811,7 +1811,7 @@
     const secrets = Sec.scanLabForSecrets(lab);
     const secretHtml = secrets.length
       ? `<ul class="sec-list">${secrets.map((s) => `<li>${escapeHtml(s.path)} · ${escapeHtml(s.hits.map((h) => h.message).join(" "))}</li>`).join("")}</ul>`
-      : `<p class="help">No likely secrets in the current fields. Prefer a credentials-location pointer, not the secret itself.</p>`;
+      : `<p class="help">No likely secrets found. If you need to, note where a password is stored, not the password itself.</p>`;
 
     root.innerHTML = `
       <article class="sec-card" id="health-card">

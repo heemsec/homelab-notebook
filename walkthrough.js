@@ -7,7 +7,7 @@
   const STEPS = [
     {
       title: 'Welcome to HomeLab Notebook',
-      body: 'Write down every host, IP address, and service in your lab, and HomeLab Notebook keeps it all in one place. It only takes a minute, and your notes stay on this device.',
+      body: 'Write down your hosts, IP addresses, and services here. Your notes stay on this device.',
       points: []
     },
     {
@@ -17,12 +17,12 @@
         'Give each host a name, a type, and an IP address or hostname.',
         'Pick a parent host, like the switch or server it runs on, so the diagram can connect them.',
         'Add the services that run on each host, plus its VLAN, operating system, and notes.',
-        'Short on time? Start from a template, or load the example lab to look around.'
+        'You can also start from a template, or load the example lab to look around.'
       ]
     },
     {
       title: 'See the diagram and cheat sheet',
-      body: 'The Diagram and Cheat sheet tabs turn your inventory into pictures and pages you can keep.',
+      body: 'The Diagram tab draws your hosts, and the Cheat sheet tab makes a printable list.',
       points: [
         'The network diagram is drawn from your parent host links, with routers at the top, then hosts, then VMs and LXCs.',
         'Zoom in and out, and save the diagram as a PNG, JPEG, SVG, or PDF.',
@@ -31,7 +31,7 @@
     },
     {
       title: 'Check security and power',
-      body: 'The Security and power tab helps you keep an eye on the health of your lab.',
+      body: 'The Security and power tab shows patches, end-of-life dates, certificate expiry, UPS runtime, and power costs.',
       points: [
         'Keep track of patches, end-of-life dates, certificates, and domains.',
         'Work out UPS runtime, cost per service, and which devices waste power.',
@@ -144,7 +144,7 @@ dialog.walkthrough .walk-body{display:flex;flex-direction:column;gap:14px;paddin
     });
     const back = dialog.querySelector('#walkBack');
     back.hidden = index === 0;
-    dialog.querySelector('#walkNext').textContent = last ? 'Get started' : 'Next';
+    dialog.querySelector('#walkNext').textContent = last ? 'Done' : 'Next';
     dialog.querySelector('#walkSkip').hidden = last;
     if (announce !== false) {
       dialog.querySelector('#walkLive').textContent = `Step ${index + 1} of ${STEPS.length}: ${step.title}`;

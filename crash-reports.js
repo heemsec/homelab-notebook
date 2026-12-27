@@ -143,7 +143,7 @@
     if (!doc) return;
     const app = create({
       win,
-      version: win.HOMELAB_NOTEBOOK_VERSION || "1.4.3",
+      version: win.HOMELAB_NOTEBOOK_VERSION || "1.4.4",
       platform: win.NativeBilling ? "android" : "web",
       sensitive: () => (win.HomelabLabStrings ? win.HomelabLabStrings() : []),
       readConfig: async () => {

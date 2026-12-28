@@ -98,7 +98,7 @@
       const entropy = shannon(t);
       if (t.length >= 32 && entropy >= 3.5 && !seen.has("high-entropy:" + t.slice(0, 8))) {
         seen.add("high-entropy:" + t.slice(0, 8));
-        hits.push({ type: "high-entropy", message: "This looks like a long, high-entropy secret." });
+        hits.push({ type: "high-entropy", message: "This looks like a long random password or key." });
         break;
       }
     }
@@ -582,7 +582,7 @@
       const pct = finite(host.loadPct);
       const hours = finite(host.hours);
       if ((pct != null && pct <= 5) || (hours != null && hours <= 4)) {
-        flags.push({ kind: "low-util", host, message: `${host.name || "A host"} looks lightly used and might be consolidated.` });
+        flags.push({ kind: "low-util", host, message: `${host.name || "A host"} looks lightly used. You might be able to move its jobs to another machine.` });
       }
     }
     return flags;

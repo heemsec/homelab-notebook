@@ -80,6 +80,66 @@
     return !!(Entitlement && Entitlement.hasPro());
   }
 
+  // True inside the Android app (native bridge present), whether or not Play billing loaded.
+  function inAndroidApp() {
+    if (Entitlement && Entitlement.usesStore()) return true;
+    try { return !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()); } catch { return false; }
+  }
+
+  // IP address check for the host forms. Empty is allowed (the IP is optional).
+  // Accepts IPv4, IPv6 (also IPv4-mapped), each with an optional CIDR suffix, and hostnames
+  // such as nas.local, because the Add host dialog and imports have always stored hostnames.
+  function isIpv4(v) {
+    const m = v.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+    return !!m && m.slice(1).every((o) => Number(o) <= 255 && !/^0\d/.test(o));
+  }
+  function isIpv6(v) {
+    if (!v.includes(":") || !/^[0-9a-f:.]+$/i.test(v)) return false;
+    let s = v;
+    const dotted = s.match(/:(\d{1,3}(?:\.\d{1,3}){3})$/);
+    if (dotted) {
+      if (!isIpv4(dotted[1])) return false;
+      s = s.slice(0, s.length - dotted[1].length) + "0:0";
+    } else if (s.includes(".")) return false;
+    const halves = s.split("::");
+    if (halves.length > 2) return false;
+    const groups = (part) => (part === "" ? [] : part.split(":"));
+    const left = groups(halves[0]), right = halves.length === 2 ? groups(halves[1]) : [];
+    if ([...left, ...right].some((g) => !/^[0-9a-f]{1,4}$/i.test(g))) return false;
+    const n = left.length + right.length;
+    return halves.length === 2 ? n < 8 : n === 8;
+  }
+  function isHostname(v) {
+    if (v.length > 253 || !/[a-z]/i.test(v)) return false;
+    return v.replace(/\.$/, "").split(".").every((l) => /^[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?$/i.test(l));
+  }
+  function isValidAddress(value) {
+    const v = String(value || "").trim();
+    if (!v) return true;
+    if (/\s/.test(v)) return false;
+    const slash = v.indexOf("/");
+    if (slash >= 0) {
+      const addr = v.slice(0, slash), bits = v.slice(slash + 1);
+      if (!/^\d{1,3}$/.test(bits)) return false;
+      if (isIpv4(addr)) return Number(bits) <= 32;
+      if (isIpv6(addr)) return Number(bits) <= 128;
+      return false;
+    }
+    return isIpv4(v) || isIpv6(v) || isHostname(v);
+  }
+  const ADDRESS_ERROR = "Enter a valid IP address or hostname, like 192.168.1.10, 192.168.1.0/24, fd00::1 or nas.local.";
+  function showAddressError(input, errorId) {
+    const err = document.getElementById(errorId);
+    input.setAttribute("aria-invalid", "true");
+    if (err) { err.textContent = ADDRESS_ERROR; err.hidden = false; }
+    input.focus();
+  }
+  function clearAddressError(input, errorId) {
+    input.removeAttribute("aria-invalid");
+    const err = document.getElementById(errorId);
+    if (err) { err.hidden = true; err.textContent = ""; }
+  }
+
   function normalizeIp(ip) {
     return String(ip || "").trim().toLowerCase();
   }
@@ -669,7 +729,7 @@
 
   function needPro(what) {
     if (hasPro()) return false;
-    const store = Entitlement && Entitlement.usesStore();
+    const store = inAndroidApp();
     const hint = store
       ? " Get Pro in Settings, or restore a purchase you already made."
       : " Pro is available in the Android app.";
@@ -1094,7 +1154,7 @@
           <p class="muted">${state.hosts.length} host${state.hosts.length === 1 ? "" : "s"}</p>
           ${powerLine}
         </div>
-        <div class="sheet-meta">Updated ${escapeHtml(when)}<br>Stored only in this browser</div>
+        <div class="sheet-meta">Updated ${escapeHtml(when)}<br>Stored only on this device</div>
       </div>
       <div class="table-scroll">
         <table class="sheet-table">
@@ -1114,7 +1174,7 @@
               .join("; ")}</p>`
           : ""
       }
-      <p class="sheet-footnote">Keep a printed copy near the rack. The live notebook stays in this browser unless you export a file.</p>`;
+      <p class="sheet-footnote">Keep a printed copy near the rack. The live notebook stays on this device unless you export a file.</p>`;
   }
 
   function renderMeta() {
@@ -1365,7 +1425,7 @@
 
   function clearData() {
     if (guardWrite()) return;
-    if (!confirm("Clear all hosts and services from this browser? This cannot be undone, unless you already exported a file.")) return;
+    if (!confirm("Clear all hosts and services from this device? This cannot be undone, unless you already exported a file.")) return;
     applyLab(emptyLab(), { readonly: false });
     persist();
     render();
@@ -1692,7 +1752,7 @@
           <div class="health-ring" aria-label="Lab health ${health.score} of 100">${health.score}</div>
           <div class="health-breakdown">${health.breakdown.map((b) => `<div><span>${escapeHtml(b.label)} · ${escapeHtml(b.notes)}</span><strong>${b.score}/${b.max}</strong></div>`).join("")}</div>
         </div>`
-      : `<p class="help">The lab health score (0–100) with a breakdown is part of Pro. ${hasPro() ? "" : "Pro is available in the Android app."}</p>`;
+      : `<p class="help">The lab health score (0–100) with a breakdown is part of Pro. ${hasPro() ? "" : inAndroidApp() ? "Get Pro in Settings, or restore a purchase you already made." : "Pro is available in the Android app."}</p>`;
 
     const exposureHtml = hasPro()
       ? (exposure.findings.length
@@ -1751,7 +1811,7 @@
     const secrets = Sec.scanLabForSecrets(lab);
     const secretHtml = secrets.length
       ? `<ul class="sec-list">${secrets.map((s) => `<li>${escapeHtml(s.path)} · ${escapeHtml(s.hits.map((h) => h.message).join(" "))}</li>`).join("")}</ul>`
-      : `<p class="help">No likely secrets in the current fields. Prefer a credentials-location pointer, not the secret itself.</p>`;
+      : `<p class="help">No likely secrets found. If you need to, note where a password is stored, not the password itself.</p>`;
 
     root.innerHTML = `
       <article class="sec-card" id="health-card">
@@ -2001,17 +2061,23 @@
     $("#lab-rename").addEventListener("click", renameActiveLab);
     $("#lab-delete").addEventListener("click", deleteActiveLab);
     $("#add-host").addEventListener("click", () => openHostDialog(null));
+    for (const [sel, errId] of [["#quick-add input[name=ip]", "quick-ip-error"], ["#host-form input[name=ip]", "host-ip-error"]]) {
+      const input = $(sel);
+      if (input) input.addEventListener("input", () => clearAddressError(input, errId));
+    }
     $("#quick-add").addEventListener("submit", (e) => {
       e.preventDefault();
       if (guardWrite()) return;
       const form = e.target;
       const name = form.name.value.trim();
       if (!name) return;
-      upsertHost(suggestInto({
+      if (!isValidAddress(form.ip.value)) { showAddressError(form.ip, "quick-ip-error"); return; }
+      clearAddressError(form.ip, "quick-ip-error");
+      if (!upsertHost(suggestInto({
         id: "", name, type: form.type.value, ip: form.ip.value.trim(),
         mac: "", vlan: "", parentId: form.parentId.value, vmid: "", notes: "",
         idleWatts: null, loadWatts: null, powerPartId: ""
-      }));
+      }))) return;
       form.reset();
       fillTypeSelect($("#quick-type"), "vm");
       fillParentSelect($("#quick-parent"), "", "");
@@ -2076,6 +2142,8 @@
       e.preventDefault();
       const data = readHostForm(e.target);
       if (!data.name) return;
+      if (!isValidAddress(data.ip)) { showAddressError(e.target.ip, "host-ip-error"); return; }
+      clearAddressError(e.target.ip, "host-ip-error");
       if (!upsertHost(data)) return;
       $("#host-dialog").close();
       toast("Host saved");
@@ -2548,7 +2616,7 @@
     await maybeOpenHash();
   }
 
-  const api = { normalizeIp, findConflicts, toYaml, normalizeLab, exampleLab, descendantIds, walkTree, toast };
+  const api = { isValidAddress, normalizeIp, findConflicts, toYaml, normalizeLab, exampleLab, descendantIds, walkTree, toast };
   if (typeof window !== "undefined") window.HomelabNotebook = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof document !== "undefined") init();
